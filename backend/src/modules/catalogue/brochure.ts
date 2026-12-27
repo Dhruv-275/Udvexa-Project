@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { isValidObjectId, Schema, model, type Model } from 'mongoose';
 import multer from 'multer';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { Course } from './catalogue.models';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { Course } from './catalogue.models.js';
 
 /** Brochure PDFs are kept in MongoDB, so they work without a file storage account and survive a redeploy. */
 export const Brochure = model('Brochure', new Schema({

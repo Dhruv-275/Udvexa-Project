@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isValidObjectId } from 'mongoose';
 import { v2 as cloudinary } from 'cloudinary';
-import { env } from '../../config/env';
+import { env } from '../../config/env.js';
 import {
   isReservedBlogSlug,
   normalizeBlogSlug,
   type BlogStatus,
-} from '../../shared';
-import { AppError } from '../../utils/http';
-import { Blog, BlogMedia } from './blog.model';
+} from '../../shared/index.js';
+import { AppError } from '../../utils/http.js';
+import { Blog, BlogMedia } from './blog.model.js';
 
 const BLOG_UPLOAD_DIR = process.env.VERCEL
   ? join(tmpdir(), 'udvexa-uploads', 'blog-images')

@@ -1,6 +1,6 @@
 import { v2 as cloudinary } from 'cloudinary';
-import { env } from '../config/env';
-import { AppError } from '../utils/http';
+import { env } from '../config/env.js';
+import { AppError } from '../utils/http.js';
 
 const configured = Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET);
 if (configured) {

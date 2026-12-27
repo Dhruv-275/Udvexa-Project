@@ -1,5 +1,5 @@
 import { rateLimit } from 'express-rate-limit';
-import { env } from '../config/env';
+import { env } from '../config/env.js';
 
 const limiter = (limit: number, minutes: number, message: string, keyByAccount = false) =>
   rateLimit({

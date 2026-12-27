@@ -1,5 +1,5 @@
 import { Schema, model, type Model } from 'mongoose';
-import { baseOptions } from '../../utils/model';
+import { baseOptions } from '../../utils/model.js';
 
 /** One form filled on the website, whatever the form was. Shown on the admin "Forms filled" page. */
 const schema = new Schema({

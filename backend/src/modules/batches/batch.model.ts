@@ -1,6 +1,6 @@
 import { Schema, model, type Model, type Types } from 'mongoose';
-import { BATCH_STATUSES } from '../../shared';
-import { baseOptions } from '../../utils/model';
+import { BATCH_STATUSES } from '../../shared/index.js';
+import { baseOptions } from '../../utils/model.js';
 
 export interface BatchFields {
   name: string;

@@ -4,12 +4,12 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
-import { env } from './config/env';
-import { openapi } from './docs/openapi';
-import { errorHandler, notFoundHandler } from './middleware/error';
-import { apiLimiter } from './middleware/rateLimit';
-import { buildBlogSitemapXml } from './modules/blogs/blog.service';
-import { v1 } from './routes/v1';
+import { env } from './config/env.js';
+import { openapi } from './docs/openapi.js';
+import { errorHandler, notFoundHandler } from './middleware/error.js';
+import { apiLimiter } from './middleware/rateLimit.js';
+import { buildBlogSitemapXml } from './modules/blogs/blog.service.js';
+import { v1 } from './routes/v1.js';
 
 export function createApp() {
   const app = express();

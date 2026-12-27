@@ -1,5 +1,5 @@
 import { Schema, model, type Model, type Types } from 'mongoose';
-import { baseOptions } from '../../utils/model';
+import { baseOptions } from '../../utils/model.js';
 
 export interface AuditLogFields {
   actor: Types.ObjectId | null;

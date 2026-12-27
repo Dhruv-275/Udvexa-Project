@@ -1,16 +1,16 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
-import { callbackSchema, enquirySchema, enquiryUpdateSchema } from '../../shared';
-import { env } from '../../config/env';
-import { optionalAuth } from '../../middleware/auth';
-import { enquiryLimiter } from '../../middleware/rateLimit';
-import { validate } from '../../middleware/validate';
-import { sendEmail } from '../../services/email';
-import { listResource, type Resource } from '../../utils/crud';
-import { created, notFound, ok } from '../../utils/http';
-import { FormSubmission } from '../forms/form.model';
-import { enquiryForm, pageOf, recordFormQuietly } from '../forms/form.service';
-import { Enquiry } from './enquiry.model';
+import { callbackSchema, enquirySchema, enquiryUpdateSchema } from '../../shared/index.js';
+import { env } from '../../config/env.js';
+import { optionalAuth } from '../../middleware/auth.js';
+import { enquiryLimiter } from '../../middleware/rateLimit.js';
+import { validate } from '../../middleware/validate.js';
+import { sendEmail } from '../../services/email.js';
+import { listResource, type Resource } from '../../utils/crud.js';
+import { created, notFound, ok } from '../../utils/http.js';
+import { FormSubmission } from '../forms/form.model.js';
+import { enquiryForm, pageOf, recordFormQuietly } from '../forms/form.service.js';
+import { Enquiry } from './enquiry.model.js';
 
 export const enquiryRoutes = Router();
 

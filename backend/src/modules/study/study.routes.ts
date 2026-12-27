@@ -1,16 +1,16 @@
 import { Router } from 'express';
 import { isValidObjectId, Schema, model, type Model } from 'mongoose';
 import multer from 'multer';
-import { STUDY_CATEGORIES, studyMaterialSchema } from '../../shared';
-import { isStaffUser, optionalAuth, requirePermission } from '../../middleware/auth';
-import { canAccessStudyMaterial } from '../../services/access-policy';
-import { adminCrud, type Resource } from '../../utils/crud';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { baseOptions } from '../../utils/model';
-import { slugify } from '../../utils/text';
-import { listResource } from '../../utils/crud';
-import { recordAudit } from '../audit/audit.service';
-import { Enrollment } from '../enrollments/enrollment.model';
+import { STUDY_CATEGORIES, studyMaterialSchema } from '../../shared/index.js';
+import { isStaffUser, optionalAuth, requirePermission } from '../../middleware/auth.js';
+import { canAccessStudyMaterial } from '../../services/access-policy.js';
+import { adminCrud, type Resource } from '../../utils/crud.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { baseOptions } from '../../utils/model.js';
+import { slugify } from '../../utils/text.js';
+import { listResource } from '../../utils/crud.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { Enrollment } from '../enrollments/enrollment.model.js';
 
 const slugs = STUDY_CATEGORIES.map((c) => c.slug);
 

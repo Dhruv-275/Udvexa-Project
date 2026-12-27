@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { achievementSchema, facultySchema, faqSchema, testimonialSchema } from '../../shared';
-import { adminCrud, listResource, type Resource } from '../../utils/crud';
-import { Achievement, FAQ, Faculty, Testimonial } from './content.models';
+import { achievementSchema, facultySchema, faqSchema, testimonialSchema } from '../../shared/index.js';
+import { adminCrud, listResource, type Resource } from '../../utils/crud.js';
+import { Achievement, FAQ, Faculty, Testimonial } from './content.models.js';
 
 const resources: Record<string, Resource> = {
   faculty: { name: 'Faculty profile', model: Faculty, schema: facultySchema, search: ['name', 'subject'], filters: ['isPublished', 'isDemo'] },

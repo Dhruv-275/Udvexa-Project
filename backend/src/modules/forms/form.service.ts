@@ -1,7 +1,7 @@
 import type { Request } from 'express';
-import { FORM_LIMITS, type FormField } from '../../shared';
-import { Enquiry } from '../enquiries/enquiry.model';
-import { FormSubmission } from './form.model';
+import { FORM_LIMITS, type FormField } from '../../shared/index.js';
+import { Enquiry } from '../enquiries/enquiry.model.js';
+import { FormSubmission } from './form.model.js';
 
 /**
  * Every form on the website ends up here.

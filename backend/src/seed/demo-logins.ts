@@ -11,12 +11,12 @@ import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
-import { connectDatabase } from '../config/db';
-import { env } from '../config/env';
-import { hashPassword } from '../modules/auth/auth.service';
-import { Session } from '../modules/auth/session.model';
-import { Course } from '../modules/catalogue/catalogue.models';
-import { User } from '../modules/users/user.model';
+import { connectDatabase } from '../config/db.js';
+import { env } from '../config/env.js';
+import { hashPassword } from '../modules/auth/auth.service.js';
+import { Session } from '../modules/auth/session.model.js';
+import { Course } from '../modules/catalogue/catalogue.models.js';
+import { User } from '../modules/users/user.model.js';
 
 if (env.NODE_ENV === 'production' && !process.argv.includes('--force')) {
   console.error('Refusing to create demo logins in production. Pass --force if you really mean it.');

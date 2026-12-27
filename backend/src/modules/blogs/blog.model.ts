@@ -1,6 +1,6 @@
 import { Schema, model, type Model } from 'mongoose';
-import { BLOG_STATUSES } from '../../shared';
-import { baseOptions } from '../../utils/model';
+import { BLOG_STATUSES } from '../../shared/index.js';
+import { baseOptions } from '../../utils/model.js';
 
 const blogCategorySchema = new Schema({
   name: { type: String, required: true, trim: true, unique: true },

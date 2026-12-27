@@ -1,6 +1,6 @@
 import { Schema, model, type Model, type Types } from 'mongoose';
-import { ENROLLMENT_SOURCES, ENROLLMENT_STATUSES, type EnrollmentSource, type EnrollmentStatus } from '../../shared';
-import { baseOptions } from '../../utils/model';
+import { ENROLLMENT_SOURCES, ENROLLMENT_STATUSES, type EnrollmentSource, type EnrollmentStatus } from '../../shared/index.js';
+import { baseOptions } from '../../utils/model.js';
 
 export interface EnrollmentFields {
   student: Types.ObjectId;

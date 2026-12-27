@@ -1,6 +1,6 @@
 import { Schema, model, type Model } from 'mongoose';
-import { ARTWORKS, CLASS_KINDS, COURSE_BADGES, COURSE_STATUSES, COURSE_VISIBILITIES, ENROLLMENT_TYPES, LEARNING_MODES, PRACTICE_KINDS } from '../../shared';
-import { baseOptions } from '../../utils/model';
+import { ARTWORKS, CLASS_KINDS, COURSE_BADGES, COURSE_STATUSES, COURSE_VISIBILITIES, ENROLLMENT_TYPES, LEARNING_MODES, PRACTICE_KINDS } from '../../shared/index.js';
+import { baseOptions } from '../../utils/model.js';
 
 const categorySchema = new Schema({
   name: { type: String, required: true },

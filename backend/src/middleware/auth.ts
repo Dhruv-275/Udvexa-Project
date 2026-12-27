@@ -1,9 +1,9 @@
 import type { Request, RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
-import { resolvePermissions, STAFF_ROLES, type Permission, type Role } from '../shared';
-import { env, isProduction } from '../config/env';
-import { User, type UserDoc } from '../modules/users/user.model';
-import { AppError } from '../utils/http';
+import { resolvePermissions, STAFF_ROLES, type Permission, type Role } from '../shared/index.js';
+import { env, isProduction } from '../config/env.js';
+import { User, type UserDoc } from '../modules/users/user.model.js';
+import { AppError } from '../utils/http.js';
 
 declare global {
   namespace Express {

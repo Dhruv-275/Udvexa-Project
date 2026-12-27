@@ -1,4 +1,4 @@
-import { extractYouTubeVideoId, STREAM_PROVIDERS } from '../shared';
+import { extractYouTubeVideoId, STREAM_PROVIDERS } from '../shared/index.js';
 
 export type StreamProvider = (typeof STREAM_PROVIDERS)[number];
 

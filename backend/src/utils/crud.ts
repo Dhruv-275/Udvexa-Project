@@ -1,9 +1,9 @@
 import { Router, type Request, type Response } from 'express';
 import { isValidObjectId, type Model } from 'mongoose';
 import type { ZodType } from 'zod';
-import { validate } from '../middleware/validate';
-import { created, notFound, ok } from './http';
-import { escapeRegex, queryString, slugify } from './text';
+import { validate } from '../middleware/validate.js';
+import { created, notFound, ok } from './http.js';
+import { escapeRegex, queryString, slugify } from './text.js';
 
 export interface Resource {
   name: string;

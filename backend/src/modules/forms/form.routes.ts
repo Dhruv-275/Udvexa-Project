@@ -1,14 +1,14 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
-import { FORM_KEY, formReadSchema, websiteFormSchema } from '../../shared';
-import { optionalAuth } from '../../middleware/auth';
-import { enquiryLimiter } from '../../middleware/rateLimit';
-import { validate } from '../../middleware/validate';
-import { listResource, type Resource } from '../../utils/crud';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { queryString } from '../../utils/text';
-import { FormSubmission } from './form.model';
-import { pageOf, recordForm } from './form.service';
+import { FORM_KEY, formReadSchema, websiteFormSchema } from '../../shared/index.js';
+import { optionalAuth } from '../../middleware/auth.js';
+import { enquiryLimiter } from '../../middleware/rateLimit.js';
+import { validate } from '../../middleware/validate.js';
+import { listResource, type Resource } from '../../utils/crud.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { queryString } from '../../utils/text.js';
+import { FormSubmission } from './form.model.js';
+import { pageOf, recordForm } from './form.service.js';
 
 /* ---------- Public: any form on the website ---------- */
 

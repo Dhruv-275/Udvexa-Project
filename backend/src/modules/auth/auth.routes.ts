@@ -1,14 +1,14 @@
 import { Router, type Request, type Response } from 'express';
-import { adminLoginSchema, changePasswordSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema, updateProfileSchema } from '../../shared';
-import { env, isProduction } from '../../config/env';
-import { requireAuth, requireStaff, requireStudent, verifyCsrfOrigin } from '../../middleware/auth';
-import { accountLimiter, authLimiter } from '../../middleware/rateLimit';
-import { validate } from '../../middleware/validate';
-import { AppError, ok } from '../../utils/http';
-import { Enquiry } from '../enquiries/enquiry.model';
-import { pageOf, recordFormQuietly } from '../forms/form.service';
-import type { UserDoc } from '../users/user.model';
-import * as auth from './auth.service';
+import { adminLoginSchema, changePasswordSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema, updateProfileSchema } from '../../shared/index.js';
+import { env, isProduction } from '../../config/env.js';
+import { requireAuth, requireStaff, requireStudent, verifyCsrfOrigin } from '../../middleware/auth.js';
+import { accountLimiter, authLimiter } from '../../middleware/rateLimit.js';
+import { validate } from '../../middleware/validate.js';
+import { AppError, ok } from '../../utils/http.js';
+import { Enquiry } from '../enquiries/enquiry.model.js';
+import { pageOf, recordFormQuietly } from '../forms/form.service.js';
+import type { UserDoc } from '../users/user.model.js';
+import * as auth from './auth.service.js';
 
 /**
  * Browsers keep the refresh token in an httpOnly cookie scoped to /api/v1

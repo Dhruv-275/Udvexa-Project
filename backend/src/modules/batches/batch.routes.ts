@@ -1,17 +1,17 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
-import { batchSchema } from '../../shared';
-import { hasPermission, requirePermission } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { escapeRegex, queryString } from '../../utils/text';
-import { recordAudit } from '../audit/audit.service';
-import { Course } from '../catalogue/catalogue.models';
-import { enrollStudent, syncStudentAccessAfterBatchRemoval } from '../enrollments/enrollment.service';
-import { Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes';
-import { User } from '../users/user.model';
-import { Batch } from './batch.model';
+import { batchSchema } from '../../shared/index.js';
+import { hasPermission, requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { escapeRegex, queryString } from '../../utils/text.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { enrollStudent, syncStudentAccessAfterBatchRemoval } from '../enrollments/enrollment.service.js';
+import { Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes.js';
+import { User } from '../users/user.model.js';
+import { Batch } from './batch.model.js';
 
 export const adminBatchRoutes = Router();
 

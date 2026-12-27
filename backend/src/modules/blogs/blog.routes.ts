@@ -9,14 +9,14 @@ import {
   blogSchema,
   normalizeBlogSlug,
   normalizeBlogTags,
-} from '../../shared';
-import { validate } from '../../middleware/validate';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { escapeRegex, queryString } from '../../utils/text';
-import { recordAudit } from '../audit/audit.service';
-import { Course } from '../catalogue/catalogue.models';
-import { Blog, BlogCategory, BlogMedia } from './blog.model';
-import { processBlogBodyForRender, sanitizeBlogHtml } from './blog.sanitize';
+} from '../../shared/index.js';
+import { validate } from '../../middleware/validate.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { escapeRegex, queryString } from '../../utils/text.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { Blog, BlogCategory, BlogMedia } from './blog.model.js';
+import { processBlogBodyForRender, sanitizeBlogHtml } from './blog.sanitize.js';
 import {
   buildBlogSitemapXml,
   bumpBlogCacheVersion,
@@ -31,7 +31,7 @@ import {
   storeBlogImage,
   validatePublishReadiness,
   verifyBlogPreviewToken,
-} from './blog.service';
+} from './blog.service.js';
 
 export const blogPublicRoutes = Router();
 export const blogMediaPublicRoutes = Router();

@@ -1,5 +1,5 @@
 import { Schema, model, type Model } from 'mongoose';
-import { baseOptions } from '../../utils/model';
+import { baseOptions } from '../../utils/model.js';
 
 const text = { type: String, default: '' };
 const required = { type: String, required: true };
@@ -12,7 +12,7 @@ const achievementSchema = new Schema({ studentName: required, exam: required, re
 const faqSchema = new Schema({ question: required, answer: required, group: text, order, isPublished: flag(true) }, baseOptions);
 for (const s of [facultySchema, testimonialSchema, achievementSchema, faqSchema]) (s as Schema).index({ isPublished: 1, order: 1 });
 
-export { Blog, BlogCategory, BlogMedia } from '../blogs/blog.model';
+export { Blog, BlogCategory, BlogMedia } from '../blogs/blog.model.js';
 
 export const Faculty = model('Faculty', facultySchema) as unknown as Model<any>;
 export const Testimonial = model('Testimonial', testimonialSchema) as unknown as Model<any>;

@@ -10,11 +10,11 @@ process.env.SMTP_HOST = '';
 process.env.CLOUDINARY_API_KEY = '';
 
 const { default: mongoose } = await import('mongoose');
-const { createApp } = await import('../src/app');
-const { seedDatabase } = await import('../src/seed/seed');
-const { setupFreeClass11ForTesting } = await import('../src/seed/freeClass11');
-const { Enrollment } = await import('../src/modules/enrollments/enrollment.model');
-const { User } = await import('../src/modules/users/user.model');
+const { createApp } = await import('../src/app.js');
+const { seedDatabase } = await import('../src/seed/seed.js');
+const { setupFreeClass11ForTesting } = await import('../src/seed/freeClass11.js');
+const { Enrollment } = await import('../src/modules/enrollments/enrollment.model.js');
+const { User } = await import('../src/modules/users/user.model.js');
 
 let server: Server;
 let base = '';

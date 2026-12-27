@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createApp } from '../src/app';
-import { connectDatabase } from '../src/config/db';
-import { publishDueScheduledBlogs } from '../src/modules/blogs/blog.service';
+import { createApp } from '../src/app.js';
+import { connectDatabase } from '../src/config/db.js';
+import { publishDueScheduledBlogs } from '../src/modules/blogs/blog.service.js';
 
 const app = createApp();
 let lastBlogSweepAt = 0;

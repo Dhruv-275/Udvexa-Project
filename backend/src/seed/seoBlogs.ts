@@ -1,4 +1,4 @@
-import { calculateReadingTime } from '../shared';
+import { calculateReadingTime } from '../shared/index.js';
 
 export interface SeoSeedBlog {
   title: string;

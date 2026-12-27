@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { weeklyGoalSchema, type BadgeTier, type DashBadge, type DashLeader, type DashScheduleItem, type DashTest, type StudentDashboard } from '../../shared';
-import { requireAuth, requireStudent } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { ok } from '../../utils/http';
-import { Course } from '../catalogue/catalogue.models';
-import { Enrollment } from '../enrollments/enrollment.model';
-import { isQuestionCorrect, istDay, Lesson, LessonProgress, TestAttempt, testTotalMarks } from '../lessons/lesson.routes';
-import { nextRollNumber, User } from '../users/user.model';
+import { weeklyGoalSchema, type BadgeTier, type DashBadge, type DashLeader, type DashScheduleItem, type DashTest, type StudentDashboard } from '../../shared/index.js';
+import { requireAuth, requireStudent } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { ok } from '../../utils/http.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { Enrollment } from '../enrollments/enrollment.model.js';
+import { isQuestionCorrect, istDay, Lesson, LessonProgress, TestAttempt, testTotalMarks } from '../lessons/lesson.routes.js';
+import { nextRollNumber, User } from '../users/user.model.js';
 
 /**
  * Everything on the student dashboard is worked out from what the student actually did:

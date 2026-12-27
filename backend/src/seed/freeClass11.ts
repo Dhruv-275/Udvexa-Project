@@ -1,6 +1,6 @@
-import { Course } from '../modules/catalogue/catalogue.models';
-import { autoEnrollExistingStudentsForCourse } from '../modules/enrollments/enrollment.service';
-import { Lesson } from '../modules/lessons/lesson.routes';
+import { Course } from '../modules/catalogue/catalogue.models.js';
+import { autoEnrollExistingStudentsForCourse } from '../modules/enrollments/enrollment.service.js';
+import { Lesson } from '../modules/lessons/lesson.routes.js';
 
 export const FREE_CLASS_11_SLUG = 'jee-class-11';
 

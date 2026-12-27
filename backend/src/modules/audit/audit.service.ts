@@ -1,9 +1,9 @@
 import type { Request } from 'express';
 import { Router } from 'express';
-import { requirePermission } from '../../middleware/auth';
-import { ok } from '../../utils/http';
-import { escapeRegex, queryString } from '../../utils/text';
-import { AuditLog } from './audit.model';
+import { requirePermission } from '../../middleware/auth.js';
+import { ok } from '../../utils/http.js';
+import { escapeRegex, queryString } from '../../utils/text.js';
+import { AuditLog } from './audit.model.js';
 
 export interface AuditInput {
   req?: Request;

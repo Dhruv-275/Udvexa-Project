@@ -1,16 +1,16 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
-import { paymentCreateSchema, paymentRefundSchema } from '../../shared';
-import { requirePermission } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { escapeRegex, queryString } from '../../utils/text';
-import { recordAudit } from '../audit/audit.service';
-import { Course } from '../catalogue/catalogue.models';
-import { enrollStudent, revokeEnrollment } from '../enrollments/enrollment.service';
-import { User } from '../users/user.model';
-import { PaymentOrder } from './payment.model';
+import { paymentCreateSchema, paymentRefundSchema } from '../../shared/index.js';
+import { requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { escapeRegex, queryString } from '../../utils/text.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { enrollStudent, revokeEnrollment } from '../enrollments/enrollment.service.js';
+import { User } from '../users/user.model.js';
+import { PaymentOrder } from './payment.model.js';
 
 export const adminPaymentRoutes = Router();
 export const paymentWebhookRoutes = Router();

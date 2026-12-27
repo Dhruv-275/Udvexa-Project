@@ -1,10 +1,10 @@
 import { isValidObjectId, type Types } from 'mongoose';
-import type { EnrollmentSource, EnrollmentStatus } from '../../shared';
-import { AppError, notFound } from '../../utils/http';
-import { Batch } from '../batches/batch.model';
-import { Course } from '../catalogue/catalogue.models';
-import { User } from '../users/user.model';
-import { Enrollment } from './enrollment.model';
+import type { EnrollmentSource, EnrollmentStatus } from '../../shared/index.js';
+import { AppError, notFound } from '../../utils/http.js';
+import { Batch } from '../batches/batch.model.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { User } from '../users/user.model.js';
+import { Enrollment } from './enrollment.model.js';
 
 export interface EnrollInput {
   studentId: string | Types.ObjectId;

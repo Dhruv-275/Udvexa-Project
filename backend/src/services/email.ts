@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { env, isProduction } from '../config/env';
+import { env, isProduction } from '../config/env.js';
 
 const transport = env.SMTP_HOST
   ? nodemailer.createTransport({

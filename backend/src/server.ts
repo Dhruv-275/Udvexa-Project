@@ -1,11 +1,11 @@
 import mongoose from 'mongoose';
-import { createApp } from './app';
-import { connectDatabase } from './config/db';
-import { env } from './config/env';
-import { startBlogScheduler, stopBlogScheduler } from './modules/blogs/blog.service';
-import { CourseCategory } from './modules/catalogue/catalogue.models';
-import { syncEnquiryForms } from './modules/forms/form.service';
-import { seedDatabase, upgradeDatabase } from './seed/seed';
+import { createApp } from './app.js';
+import { connectDatabase } from './config/db.js';
+import { env } from './config/env.js';
+import { startBlogScheduler, stopBlogScheduler } from './modules/blogs/blog.service.js';
+import { CourseCategory } from './modules/catalogue/catalogue.models.js';
+import { syncEnquiryForms } from './modules/forms/form.service.js';
+import { seedDatabase, upgradeDatabase } from './seed/seed.js';
 
 await connectDatabase();
 // A fresh development database fills itself. In production, run the seed on purpose: npm run start:seed

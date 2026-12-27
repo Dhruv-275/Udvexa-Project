@@ -14,9 +14,9 @@ process.env.RAZORPAY_KEY_ID = 'rzp_test_key';
 process.env.RAZORPAY_WEBHOOK_SECRET = 'test-razorpay-secret';
 
 const { default: mongoose } = await import('mongoose');
-const { createApp } = await import('../src/app');
-const { seedDatabase } = await import('../src/seed/seed');
-const { User } = await import('../src/modules/users/user.model');
+const { createApp } = await import('../src/app.js');
+const { seedDatabase } = await import('../src/seed/seed.js');
+const { User } = await import('../src/modules/users/user.model.js');
 
 let server: Server;
 let base = '';
@@ -588,12 +588,12 @@ test('5. Operations modules: Scholarships, Payments + Verified Webhook, Notifica
 test('5. Portal isolation, RBAC hierarchy, enrollment revocation, IDOR media & test hardening, and legacy migration', async () => {
   const { existsSync, mkdirSync, unlinkSync, writeFileSync } = await import('node:fs');
   const { join } = await import('node:path');
-  const { MediaAsset } = await import('../src/modules/uploads/upload.routes');
-  const { Lesson } = await import('../src/modules/lessons/lesson.routes');
-  const { StudyMaterial } = await import('../src/modules/study/study.routes');
-  const { Course } = await import('../src/modules/catalogue/catalogue.models');
-  const { Enrollment } = await import('../src/modules/enrollments/enrollment.model');
-  const { migrateLegacyEnrollments } = await import('../src/modules/enrollments/enrollment.service');
+  const { MediaAsset } = await import('../src/modules/uploads/upload.routes.js');
+  const { Lesson } = await import('../src/modules/lessons/lesson.routes.js');
+  const { StudyMaterial } = await import('../src/modules/study/study.routes.js');
+  const { Course } = await import('../src/modules/catalogue/catalogue.models.js');
+  const { Enrollment } = await import('../src/modules/enrollments/enrollment.model.js');
+  const { migrateLegacyEnrollments } = await import('../src/modules/enrollments/enrollment.service.js');
 
   // 1) Staff cannot authenticate through student login portals; privilege escalation on /admin/users is blocked
   const acManagerRes = await call('POST', '/admin/staff', {

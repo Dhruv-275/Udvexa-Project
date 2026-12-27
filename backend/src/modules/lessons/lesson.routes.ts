@@ -1,18 +1,18 @@
 import { Router, type Request } from 'express';
 import { isValidObjectId, Schema, model, type Model } from 'mongoose';
 import { z } from 'zod';
-import { extractYouTubeVideoId, lessonSchema, LIVE_STATUSES, STREAM_PROVIDERS, type LessonPlayback, type TestResult } from '../../shared';
-import { hasPermission, isStaffUser, optionalAuth, requireAuth, requirePermission } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { canAccessLesson, canAccessTest, createScopedMediaToken, hasActiveEnrollment } from '../../services/access-policy';
-import { getProviderStatuses, validateProviderLink } from '../../services/streaming';
-import { adminCrud, listResource, type Resource } from '../../utils/crud';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { baseOptions } from '../../utils/model';
-import { recordAudit } from '../audit/audit.service';
-import { Course } from '../catalogue/catalogue.models';
-import { Enrollment } from '../enrollments/enrollment.model';
-import { User } from '../users/user.model';
+import { extractYouTubeVideoId, lessonSchema, LIVE_STATUSES, STREAM_PROVIDERS, type LessonPlayback, type TestResult } from '../../shared/index.js';
+import { hasPermission, isStaffUser, optionalAuth, requireAuth, requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { canAccessLesson, canAccessTest, createScopedMediaToken, hasActiveEnrollment } from '../../services/access-policy.js';
+import { getProviderStatuses, validateProviderLink } from '../../services/streaming.js';
+import { adminCrud, listResource, type Resource } from '../../utils/crud.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { baseOptions } from '../../utils/model.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { Enrollment } from '../enrollments/enrollment.model.js';
+import { User } from '../users/user.model.js';
 
 /** One class of a course: a recorded lecture, a scheduled live session, or a test. */
 export const Lesson = model('Lesson', new Schema({

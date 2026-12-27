@@ -1,10 +1,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Types } from 'mongoose';
-import { env } from '../config/env';
-import { hasPermission, isStaffUser } from '../middleware/auth';
-import { Batch } from '../modules/batches/batch.model';
-import { Enrollment } from '../modules/enrollments/enrollment.model';
-import type { UserDoc } from '../modules/users/user.model';
+import { env } from '../config/env.js';
+import { hasPermission, isStaffUser } from '../middleware/auth.js';
+import { Batch } from '../modules/batches/batch.model.js';
+import { Enrollment } from '../modules/enrollments/enrollment.model.js';
+import type { UserDoc } from '../modules/users/user.model.js';
 
 const STREAM_TTL_SECONDS = 2 * 60 * 60;
 

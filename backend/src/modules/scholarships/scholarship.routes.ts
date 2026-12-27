@@ -1,15 +1,15 @@
 import { Router } from 'express';
 import { isValidObjectId, Schema, model, type Model } from 'mongoose';
 import { z } from 'zod';
-import { SCHOLARSHIP_APP_STATUSES, scholarshipAppReviewSchema, scholarshipSchema } from '../../shared';
-import { optionalAuth, requirePermission } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { sendEmail } from '../../services/email';
-import { adminCrud, listResource, type Resource } from '../../utils/crud';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { baseOptions } from '../../utils/model';
-import { queryString } from '../../utils/text';
-import { recordAudit } from '../audit/audit.service';
+import { SCHOLARSHIP_APP_STATUSES, scholarshipAppReviewSchema, scholarshipSchema } from '../../shared/index.js';
+import { optionalAuth, requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { sendEmail } from '../../services/email.js';
+import { adminCrud, listResource, type Resource } from '../../utils/crud.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { baseOptions } from '../../utils/model.js';
+import { queryString } from '../../utils/text.js';
+import { recordAudit } from '../audit/audit.service.js';
 
 export const Scholarship = model('Scholarship', new Schema({
   title: { type: String, required: true },

@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { isValidObjectId, Schema, model, type Model } from 'mongoose';
-import { supportTicketCreateSchema, supportTicketUpdateSchema, TICKET_STATUSES } from '../../shared';
-import { requireAuth, requirePermission } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { created, notFound, ok } from '../../utils/http';
-import { baseOptions } from '../../utils/model';
-import { escapeRegex, queryString } from '../../utils/text';
-import { recordAudit } from '../audit/audit.service';
+import { supportTicketCreateSchema, supportTicketUpdateSchema, TICKET_STATUSES } from '../../shared/index.js';
+import { requireAuth, requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { created, notFound, ok } from '../../utils/http.js';
+import { baseOptions } from '../../utils/model.js';
+import { escapeRegex, queryString } from '../../utils/text.js';
+import { recordAudit } from '../audit/audit.service.js';
 
 export const SupportTicket = model('SupportTicket', new Schema({
   student: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },

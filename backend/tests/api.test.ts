@@ -12,9 +12,9 @@ process.env.SMTP_HOST = '';
 process.env.CLOUDINARY_API_KEY = '';
 
 const { default: mongoose } = await import('mongoose');
-const { createApp } = await import('../src/app');
-const { seedDatabase } = await import('../src/seed/seed');
-const { Session } = await import('../src/modules/auth/session.model');
+const { createApp } = await import('../src/app.js');
+const { seedDatabase } = await import('../src/seed/seed.js');
+const { Session } = await import('../src/modules/auth/session.model.js');
 
 let server: Server;
 let base = '';
@@ -339,9 +339,9 @@ test('callback requests are validated and stored', async () => {
 });
 
 test('every website form lands in "Forms filled", including new forms nobody set up', async () => {
-  const { FormSubmission } = await import('../src/modules/forms/form.model');
-  const { syncEnquiryForms } = await import('../src/modules/forms/form.service');
-  const { Enquiry } = await import('../src/modules/enquiries/enquiry.model');
+  const { FormSubmission } = await import('../src/modules/forms/form.model.js');
+  const { syncEnquiryForms } = await import('../src/modules/forms/form.service.js');
+  const { Enquiry } = await import('../src/modules/enquiries/enquiry.model.js');
   const settle = () => new Promise((r) => setTimeout(r, 150)); // copies are saved just after the reply
 
   // A brand-new form, with no backend code of its own.

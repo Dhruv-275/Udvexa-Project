@@ -1,18 +1,18 @@
 import { Router } from 'express';
-import type { AdminOverview, AdminStudentRef } from '../../shared';
-import { requirePermission } from '../../middleware/auth';
-import { ok } from '../../utils/http';
-import { queryString } from '../../utils/text';
-import { AuditLog } from '../audit/audit.model';
-import { Batch } from '../batches/batch.model';
-import { Course } from '../catalogue/catalogue.models';
-import { Blog, Faculty } from '../content/content.models';
-import { Enquiry } from '../enquiries/enquiry.model';
-import { istDay, Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes';
-import { PaymentOrder } from '../payments/payment.model';
-import { ScholarshipApplication } from '../scholarships/scholarship.routes';
-import { SupportTicket } from '../support/support.routes';
-import { User } from '../users/user.model';
+import type { AdminOverview, AdminStudentRef } from '../../shared/index.js';
+import { requirePermission } from '../../middleware/auth.js';
+import { ok } from '../../utils/http.js';
+import { queryString } from '../../utils/text.js';
+import { AuditLog } from '../audit/audit.model.js';
+import { Batch } from '../batches/batch.model.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { Blog, Faculty } from '../content/content.models.js';
+import { Enquiry } from '../enquiries/enquiry.model.js';
+import { istDay, Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes.js';
+import { PaymentOrder } from '../payments/payment.model.js';
+import { ScholarshipApplication } from '../scholarships/scholarship.routes.js';
+import { SupportTicket } from '../support/support.routes.js';
+import { User } from '../users/user.model.js';
 
 /**
  * The admin dashboard: students, activity, classes, tests, batches, revenue and enquiries,

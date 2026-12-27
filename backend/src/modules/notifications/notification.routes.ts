@@ -1,15 +1,15 @@
 import { Router } from 'express';
 import { isValidObjectId, Schema, model, type Model } from 'mongoose';
-import { notificationSchema } from '../../shared';
-import { requireAuth, requirePermission } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { sendEmail } from '../../services/email';
-import { created, notFound, ok } from '../../utils/http';
-import { baseOptions } from '../../utils/model';
-import { queryString } from '../../utils/text';
-import { recordAudit } from '../audit/audit.service';
-import { Batch } from '../batches/batch.model';
-import { User } from '../users/user.model';
+import { notificationSchema } from '../../shared/index.js';
+import { requireAuth, requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { sendEmail } from '../../services/email.js';
+import { created, notFound, ok } from '../../utils/http.js';
+import { baseOptions } from '../../utils/model.js';
+import { queryString } from '../../utils/text.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { Batch } from '../batches/batch.model.js';
+import { User } from '../users/user.model.js';
 
 export const Notification = model('Notification', new Schema({
   title: { type: String, required: true },

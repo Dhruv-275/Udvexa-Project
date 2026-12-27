@@ -1,6 +1,6 @@
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
-import { calculateReadingTime, normalizeBlogSlug, validateSafeLinkUrl, type BlogTocItem } from '../../shared';
+import { calculateReadingTime, normalizeBlogSlug, validateSafeLinkUrl, type BlogTocItem } from '../../shared/index.js';
 
 const ALLOWED_IFRAME_HOSTS = new Set([
   'www.youtube.com',

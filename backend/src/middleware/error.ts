@@ -2,7 +2,7 @@ import type { ErrorRequestHandler, RequestHandler } from 'express';
 import mongoose from 'mongoose';
 import multer from 'multer';
 import { ZodError } from 'zod';
-import { AppError } from '../utils/http';
+import { AppError } from '../utils/http.js';
 
 export const notFoundHandler: RequestHandler = (req) => {
   throw new AppError(404, 'ROUTE_NOT_FOUND', `No API route for ${req.method} ${req.path}.`);

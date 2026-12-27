@@ -1,7 +1,7 @@
 /** Safe idempotent enrollment backfill script. Defaults to --dry-run unless --apply is explicitly passed. */
 import mongoose from 'mongoose';
-import { env } from '../src/config/env';
-import { migrateLegacyEnrollments } from '../src/modules/enrollments/enrollment.service';
+import { env } from '../src/config/env.js';
+import { migrateLegacyEnrollments } from '../src/modules/enrollments/enrollment.service.js';
 
 const apply = process.argv.includes('--apply');
 

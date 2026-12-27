@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { isValidObjectId, Schema, model, type Model } from 'mongoose';
 import { z } from 'zod';
-import { DIFFICULTIES, QUESTION_TYPES, questionBankSchema } from '../../shared';
-import { requirePermission } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { adminCrud, listResource, type Resource } from '../../utils/crud';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { baseOptions } from '../../utils/model';
-import { recordAudit } from '../audit/audit.service';
+import { DIFFICULTIES, QUESTION_TYPES, questionBankSchema } from '../../shared/index.js';
+import { requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { adminCrud, listResource, type Resource } from '../../utils/crud.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { baseOptions } from '../../utils/model.js';
+import { recordAudit } from '../audit/audit.service.js';
 
 export const QuestionBank = model('QuestionBank', new Schema({
   subject: { type: String, required: true, index: true },

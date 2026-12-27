@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
-import { requirePermission } from '../../middleware/auth';
-import { ok } from '../../utils/http';
-import { queryString } from '../../utils/text';
-import { Batch } from '../batches/batch.model';
-import { Course } from '../catalogue/catalogue.models';
-import { istDay, Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes';
-import { PaymentOrder } from '../payments/payment.model';
-import { User } from '../users/user.model';
+import { requirePermission } from '../../middleware/auth.js';
+import { ok } from '../../utils/http.js';
+import { queryString } from '../../utils/text.js';
+import { Batch } from '../batches/batch.model.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { istDay, Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes.js';
+import { PaymentOrder } from '../payments/payment.model.js';
+import { User } from '../users/user.model.js';
 
 export const adminReportRoutes = Router();
 

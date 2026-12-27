@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { systemSettingsSchema } from '../../shared';
-import { env } from '../../config/env';
-import { requirePermission } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { getProviderStatuses } from '../../services/streaming';
-import { ok } from '../../utils/http';
-import { recordAudit } from '../audit/audit.service';
-import { SiteContent } from './site.model';
+import { systemSettingsSchema } from '../../shared/index.js';
+import { env } from '../../config/env.js';
+import { requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { getProviderStatuses } from '../../services/streaming.js';
+import { ok } from '../../utils/http.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { SiteContent } from './site.model.js';
 
 const DEFAULT_SETTINGS = systemSettingsSchema.parse({});
 

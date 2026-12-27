@@ -1,20 +1,20 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
-import { categorySchema, courseSchema, COURSE_STATUSES, curriculumSubjectSchema } from '../../shared';
-import { hasPermission, optionalAuth, requirePermission } from '../../middleware/auth';
-import { canAccessCourse } from '../../services/access-policy';
-import { validate } from '../../middleware/validate';
-import { adminCrud, listResource, type Resource } from '../../utils/crud';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { queryString, slugify } from '../../utils/text';
-import { recordAudit } from '../audit/audit.service';
-import { Batch } from '../batches/batch.model';
-import { Enrollment } from '../enrollments/enrollment.model';
-import { Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes';
-import { User } from '../users/user.model';
-import { adminBrochureRoutes, Brochure, brochureRoutes } from './brochure';
-import { Course, CourseCategory } from './catalogue.models';
+import { categorySchema, courseSchema, COURSE_STATUSES, curriculumSubjectSchema } from '../../shared/index.js';
+import { hasPermission, optionalAuth, requirePermission } from '../../middleware/auth.js';
+import { canAccessCourse } from '../../services/access-policy.js';
+import { validate } from '../../middleware/validate.js';
+import { adminCrud, listResource, type Resource } from '../../utils/crud.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { queryString, slugify } from '../../utils/text.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { Batch } from '../batches/batch.model.js';
+import { Enrollment } from '../enrollments/enrollment.model.js';
+import { Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes.js';
+import { User } from '../users/user.model.js';
+import { adminBrochureRoutes, Brochure, brochureRoutes } from './brochure.js';
+import { Course, CourseCategory } from './catalogue.models.js';
 
 const categories: Resource = {
   name: 'Category', model: CourseCategory, schema: categorySchema, search: ['name', 'tagline'], filters: ['isPublished'], slugFrom: 'name',

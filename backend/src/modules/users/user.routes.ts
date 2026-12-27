@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
-import { adminCreateUserSchema, adminResetPasswordSchema, adminUpdateUserSchema } from '../../shared';
-import { validate } from '../../middleware/validate';
-import { listResource, type Resource } from '../../utils/crud';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { recordAudit } from '../audit/audit.service';
-import { hashPassword, setPassword } from '../auth/auth.service';
-import { Session } from '../auth/session.model';
-import { User } from './user.model';
+import { adminCreateUserSchema, adminResetPasswordSchema, adminUpdateUserSchema } from '../../shared/index.js';
+import { validate } from '../../middleware/validate.js';
+import { listResource, type Resource } from '../../utils/crud.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { hashPassword, setPassword } from '../auth/auth.service.js';
+import { Session } from '../auth/session.model.js';
+import { User } from './user.model.js';
 
 const resource: Resource = {
   name: 'User', model: User as any, schema: adminUpdateUserSchema,

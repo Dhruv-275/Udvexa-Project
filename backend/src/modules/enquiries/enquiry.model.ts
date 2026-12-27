@@ -1,6 +1,6 @@
 import { Schema, model, type Model } from 'mongoose';
-import { CURRENT_CLASSES, ENQUIRY_STATUSES, ENQUIRY_TYPES, LEARNING_MODES } from '../../shared';
-import { baseOptions } from '../../utils/model';
+import { CURRENT_CLASSES, ENQUIRY_STATUSES, ENQUIRY_TYPES, LEARNING_MODES } from '../../shared/index.js';
+import { baseOptions } from '../../utils/model.js';
 
 const schema = new Schema({
   type: { type: String, enum: ENQUIRY_TYPES, default: 'enquiry' },

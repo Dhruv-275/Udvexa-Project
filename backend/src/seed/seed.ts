@@ -1,19 +1,19 @@
 import { Schema, model } from 'mongoose';
-import { usatSchema, siteContentSchema } from '../shared';
-import { env } from '../config/env';
-import { hashPassword } from '../modules/auth/auth.service';
-import { Course, CourseCategory } from '../modules/catalogue/catalogue.models';
-import { Achievement, Blog, BlogCategory, FAQ, Faculty, Testimonial } from '../modules/content/content.models';
-import { bumpBlogCacheVersion } from '../modules/blogs/blog.service';
-import { SiteContent } from '../modules/site/site.model';
-import { usatContent } from './usat';
-import { Lesson } from '../modules/lessons/lesson.routes';
-import { User } from '../modules/users/user.model';
-import { courseCards, extraPractice } from './courseCards';
-import { courseDetails, faculty } from './courseDetails';
-import { achievements, blogs, categories, courses, faqs, siteContent, testimonials } from './data';
-import { setupFreeClass11ForTesting } from './freeClass11';
-import { buildSeoBlogDocument, seoBlogs } from './seoBlogs';
+import { usatSchema, siteContentSchema } from '../shared/index.js';
+import { env } from '../config/env.js';
+import { hashPassword } from '../modules/auth/auth.service.js';
+import { Course, CourseCategory } from '../modules/catalogue/catalogue.models.js';
+import { Achievement, Blog, BlogCategory, FAQ, Faculty, Testimonial } from '../modules/content/content.models.js';
+import { bumpBlogCacheVersion } from '../modules/blogs/blog.service.js';
+import { SiteContent } from '../modules/site/site.model.js';
+import { usatContent } from './usat.js';
+import { Lesson } from '../modules/lessons/lesson.routes.js';
+import { User } from '../modules/users/user.model.js';
+import { courseCards, extraPractice } from './courseCards.js';
+import { courseDetails, faculty } from './courseDetails.js';
+import { achievements, blogs, categories, courses, faqs, siteContent, testimonials } from './data.js';
+import { setupFreeClass11ForTesting } from './freeClass11.js';
+import { buildSeoBlogDocument, seoBlogs } from './seoBlogs.js';
 
 /** Safe to run repeatedly: each collection is filled only when it is empty, so admin edits are never overwritten. */
 export async function seedDatabase() {

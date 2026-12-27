@@ -1,14 +1,14 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { siteContentSchema, usatSchema } from '../../shared';
-import { validate } from '../../middleware/validate';
-import { uploadImage } from '../../services/images';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { Course } from '../catalogue/catalogue.models';
-import { Blog, Faculty } from '../content/content.models';
-import { Enquiry } from '../enquiries/enquiry.model';
-import { User } from '../users/user.model';
-import { SiteContent } from './site.model';
+import { siteContentSchema, usatSchema } from '../../shared/index.js';
+import { validate } from '../../middleware/validate.js';
+import { uploadImage } from '../../services/images.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { Blog, Faculty } from '../content/content.models.js';
+import { Enquiry } from '../enquiries/enquiry.model.js';
+import { User } from '../users/user.model.js';
+import { SiteContent } from './site.model.js';
 
 export const siteRoutes = Router();
 siteRoutes.get('/', async (_req, res) => {

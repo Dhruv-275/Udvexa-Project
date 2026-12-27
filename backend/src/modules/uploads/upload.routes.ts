@@ -7,14 +7,14 @@ import express, { Router } from 'express';
 import { Schema, model, type Model } from 'mongoose';
 import multer from 'multer';
 import { z } from 'zod';
-import { hasPermission, isStaffUser, optionalAuth, requireAuth, requirePermission } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { canAccessLesson, verifyMediaToken } from '../../services/access-policy';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { baseOptions } from '../../utils/model';
-import { recordAudit } from '../audit/audit.service';
-import { Lesson } from '../lessons/lesson.routes';
-import { User } from '../users/user.model';
+import { hasPermission, isStaffUser, optionalAuth, requireAuth, requirePermission } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { canAccessLesson, verifyMediaToken } from '../../services/access-policy.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { baseOptions } from '../../utils/model.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { Lesson } from '../lessons/lesson.routes.js';
+import { User } from '../users/user.model.js';
 
 const UPLOAD_ROOT = process.env.VERCEL
   ? join(tmpdir(), 'udvexa-uploads')

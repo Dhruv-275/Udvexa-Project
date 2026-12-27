@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { connectDatabase } from '../config/db';
-import { seedDatabase } from './seed';
+import { connectDatabase } from '../config/db.js';
+import { seedDatabase } from './seed.js';
 
 await connectDatabase();
 await seedDatabase();

@@ -9,22 +9,22 @@ process.env.ADMIN_PASSWORD = 'test-admin-password-1';
 process.env.CLOUDINARY_API_KEY = '';
 
 const { default: mongoose } = await import('mongoose');
-const { createApp } = await import('../src/app');
-const { seedDatabase } = await import('../src/seed/seed');
+const { createApp } = await import('../src/app.js');
+const { seedDatabase } = await import('../src/seed/seed.js');
 const {
   calculateReadingTime,
   isReservedBlogSlug,
   normalizeBlogSlug,
   normalizeBlogTags,
   validateSafeLinkUrl,
-} = await import('../src/shared');
-const { processBlogBodyForRender, sanitizeBlogHtml } = await import('../src/modules/blogs/blog.sanitize');
+} = await import('../src/shared/index.js');
+const { processBlogBodyForRender, sanitizeBlogHtml } = await import('../src/modules/blogs/blog.sanitize.js');
 const {
   detectImageFormat,
   publishDueScheduledBlogs,
   validatePublishReadiness,
-} = await import('../src/modules/blogs/blog.service');
-const { Blog } = await import('../src/modules/blogs/blog.model');
+} = await import('../src/modules/blogs/blog.service.js');
+const { Blog } = await import('../src/modules/blogs/blog.model.js');
 
 let server: Server;
 let base = '';

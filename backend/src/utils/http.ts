@@ -1,5 +1,5 @@
 import type { Response } from 'express';
-import type { PageMeta } from '../shared';
+import type { PageMeta } from '../shared/index.js';
 
 /** An error that is safe to show to the caller. */
 export class AppError extends Error {

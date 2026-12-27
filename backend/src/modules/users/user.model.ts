@@ -1,5 +1,5 @@
 import { Schema, model, type HydratedDocument, type Model, type Types } from 'mongoose';
-import { PERMISSIONS, resolvePermissions, ROLES, type Permission, type Role } from '../../shared';
+import { PERMISSIONS, resolvePermissions, ROLES, type Permission, type Role } from '../../shared/index.js';
 
 export interface UserFields {
   name: string; email: string; mobile: string; passwordHash: string; role: Role; currentClass: string;

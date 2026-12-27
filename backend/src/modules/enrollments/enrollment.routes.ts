@@ -1,17 +1,17 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
-import { enrollmentCreateSchema, enrollmentUpdateSchema } from '../../shared';
-import { requireAuth, requirePermission, requireRole, requireStudent } from '../../middleware/auth';
-import { validate } from '../../middleware/validate';
-import { AppError, created, notFound, ok } from '../../utils/http';
-import { queryString } from '../../utils/text';
-import { recordAudit } from '../audit/audit.service';
-import { Batch } from '../batches/batch.model';
-import { Course } from '../catalogue/catalogue.models';
-import { User } from '../users/user.model';
-import { Enrollment } from './enrollment.model';
-import { enrollStudent, migrateLegacyEnrollments, revokeEnrollment } from './enrollment.service';
+import { enrollmentCreateSchema, enrollmentUpdateSchema } from '../../shared/index.js';
+import { requireAuth, requirePermission, requireRole, requireStudent } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { AppError, created, notFound, ok } from '../../utils/http.js';
+import { queryString } from '../../utils/text.js';
+import { recordAudit } from '../audit/audit.service.js';
+import { Batch } from '../batches/batch.model.js';
+import { Course } from '../catalogue/catalogue.models.js';
+import { User } from '../users/user.model.js';
+import { Enrollment } from './enrollment.model.js';
+import { enrollStudent, migrateLegacyEnrollments, revokeEnrollment } from './enrollment.service.js';
 
 export const adminEnrollmentRoutes = Router();
 export const studentEnrollmentRoutes = Router();
