@@ -1,6 +1,6 @@
 import { useId, type ComponentType } from 'react';
 import { Lock } from 'lucide-react';
-import type { BadgeTier } from '@udvexa/shared';
+import type { BadgeTier } from '@/shared';
 
 /*
  * Achievement artwork, drawn in SVG so it stays sharp at any size and loads instantly:

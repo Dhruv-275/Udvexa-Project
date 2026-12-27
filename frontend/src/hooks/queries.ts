@@ -9,5 +9,8 @@ export const useFaculty = () => useQuery({ queryKey: ['faculty'], queryFn: c.fac
 export const useTestimonials = () => useQuery({ queryKey: ['testimonials'], queryFn: c.testimonials });
 export const useAchievements = () => useQuery({ queryKey: ['achievements'], queryFn: c.achievements });
 export const useFaqs = () => useQuery({ queryKey: ['faqs'], queryFn: c.faqs });
-export const useBlogs = (page: number) => useQuery({ queryKey: ['blogs', page], queryFn: () => c.blogs(page) });
-export const useBlog = (slug: string) => useQuery({ queryKey: ['blogs', 'post', slug], queryFn: () => c.blog(slug) });
+export const useBlogs = (params: number | { page?: number; limit?: number; q?: string; category?: string; tag?: string; sort?: string } = 1) =>
+  useQuery({ queryKey: ['blogs', params], queryFn: () => c.blogs(params) });
+export const useBlogMeta = () => useQuery({ queryKey: ['blogs', 'meta'], queryFn: c.blogMeta });
+export const useBlog = (slug: string) => useQuery({ queryKey: ['blogs', 'post', slug], queryFn: () => c.blog(slug), enabled: Boolean(slug) });
+export const useBlogPreview = (token: string) => useQuery({ queryKey: ['blogs', 'preview', token], queryFn: () => c.blogPreview(token), enabled: Boolean(token), retry: false });

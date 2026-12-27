@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod';
 import { Link } from 'react-router-dom';
-import * as s from '@udvexa/shared';
+import * as s from '@/shared';
 import { formatDate } from '@/utils/format';
 import { Badge, type Column, type Filter } from './ui';
 import type { FieldDef } from './FormFields';
@@ -82,7 +82,7 @@ export const resources: Record<string, Resource> = {
   },
   courses: {
     title: 'Courses', singular: 'course', schema: s.courseSchema, nameOf: (r) => r.title, invalidates: ['courses'],
-    defaults: { title: '', slug: '', category: '', classLevel: '', summary: '', description: '', duration: '', targetStudents: '', modes: ['Online'], subjects: [], objectives: [], outcomes: [], features: [], studyMaterial: '', testSeries: '', targetLabel: '', badge: '', startMonth: '', endMonth: '', scheduleSummary: '', pricing: { originalPrice: 0, price: 0, registrationFee: 0, isDemo: false, note: '', plans: [] }, syllabus: [], classes: [], batches: [], schedule: [], scheduleIsDemo: false, practice: [], support: [], faqs: [], image: '', artwork: 'projectile', order: 0, isPopular: false, isPublished: true },
+    defaults: { title: '', slug: '', category: '', classLevel: '', summary: '', description: '', duration: '', targetStudents: '', modes: ['Online'], subjects: [], objectives: [], outcomes: [], features: [], studyMaterial: '', testSeries: '', targetLabel: '', badge: '', startMonth: '', endMonth: '', scheduleSummary: '', pricing: { originalPrice: 0, price: 0, registrationFee: 0, isDemo: false, note: '', plans: [] }, syllabus: [], classes: [], batches: [], schedule: [], scheduleIsDemo: false, practice: [], support: [], faqs: [], image: '', artwork: 'projectile', order: 0, visibility: 'public', enrollmentType: 'open', isPopular: false, isPublished: true },
     fields: [
       { name: 'title', label: 'Course title' }, { name: 'category', label: 'Category', type: 'category' },
       { name: 'classLevel', label: 'Class level', hint: 'For example, Class 11.' }, { name: 'duration', label: 'Duration' },
@@ -94,11 +94,15 @@ export const resources: Record<string, Resource> = {
       { name: 'studyMaterial', label: 'Study material', type: 'textarea', optional: true }, { name: 'testSeries', label: 'Test series', type: 'textarea', optional: true },
       ...courseDetailFields,
       { name: 'image', label: 'Course photo', type: 'image', wide: true }, artwork, orderField, slugField,
-      { name: 'isPopular', label: 'Show in popular courses', type: 'toggle' }, published,
+      { name: 'visibility', label: 'Visibility', type: 'select', options: s.COURSE_VISIBILITIES, hint: 'Private courses are hidden from the public catalog and visible only to enrolled students and staff.' },
+      { name: 'enrollmentType', label: 'Enrollment access', type: 'select', options: s.ENROLLMENT_TYPES, hint: 'Open courses appear on public pages; restricted courses require admin/batch enrollment.' },
+      { name: 'isPopular', label: 'Show in popular courses', type: 'toggle' },
+      { name: 'isFree', label: 'Free course (auto-unlock for students without payment)', type: 'toggle' },
+      published,
     ],
     columns: [
       { label: 'Course', render: (r) => r.title }, { label: 'Category', render: (r) => r.category?.name ?? 'None' }, { label: 'Class', render: (r) => r.classLevel, className: 'whitespace-nowrap' }, orderColumn,
-      { label: 'Status', render: (r) => <div className="flex gap-1.5"><Badge tone={r.isPublished ? 'green' : 'grey'}>{r.isPublished ? 'Published' : 'Hidden'}</Badge>{r.isPopular && <Badge tone="blue">Popular</Badge>}{r.pricing?.isDemo && <Badge tone="amber">Demo fee</Badge>}</div> },
+      { label: 'Status', render: (r) => <div className="flex gap-1.5"><Badge tone={r.isPublished ? 'green' : 'grey'}>{r.isPublished ? 'Published' : 'Hidden'}</Badge>{r.isFree && <Badge tone="green">Free</Badge>}{r.visibility === 'private' && <Badge tone="amber">Private</Badge>}{r.isPopular && <Badge tone="blue">Popular</Badge>}{r.pricing?.isDemo && <Badge tone="amber">Demo fee</Badge>}</div> },
     ],
     filters: [publishedFilter],
   },
@@ -138,19 +142,23 @@ export const resources: Record<string, Resource> = {
   },
   lessons: {
     title: 'Classes', singular: 'class', schema: s.lessonSchema, nameOf: (r) => r.title, invalidates: ['lessons'],
-    defaults: { course: '', kind: 'recorded', title: '', subject: '', chapter: '', teacher: '', startsAt: '', durationMinutes: 60, videoUrl: '', recordingUrl: '', isFree: false, isDemo: false, order: 0, isPublished: true, questions: [], marksCorrect: 4, marksWrong: 1 },
+    defaults: { course: '', kind: 'recorded', title: '', subject: '', chapter: '', topic: '', teacher: '', startsAt: '', durationMinutes: 60, provider: 'youtube', status: 'scheduled', videoUrl: '', recordingUrl: '', isFree: false, isDemo: false, resultPublished: true, order: 0, isPublished: true, questions: [], marksCorrect: 4, marksWrong: 1 },
     fields: [
       { name: 'course', label: 'Course', type: 'course' },
       { name: 'kind', label: 'Type', type: 'select', options: [{ value: 'recorded', label: 'Recorded lecture' }, { value: 'live', label: 'Live class' }, { value: 'test', label: 'Test' }] },
       { name: 'title', label: 'Title', wide: true },
       { name: 'subject', label: 'Subject', optional: true, hint: 'As written in the course syllabus, for example Physics.' },
       { name: 'chapter', label: 'Chapter', optional: true, hint: 'Type the chapter name exactly as in the syllabus to show the lecture or test under it.' },
+      { name: 'topic', label: 'Topic', optional: true },
+      { name: 'provider', label: 'Streaming / Video provider', optional: true, type: 'select', options: s.STREAM_PROVIDERS.map((p) => ({ value: p, label: p })) },
+      { name: 'status', label: 'Class status', optional: true, type: 'select', options: s.LIVE_STATUSES.map((st) => ({ value: st, label: st })) },
       { name: 'videoUrl', label: 'Video or class link', optional: true, wide: true, hint: 'A YouTube, Vimeo or Google Drive video, an .mp4 file, or a Zoom or Google Meet link for a live class. Only enrolled students get it, unless it is a free demo. Leave empty for a test.' },
       { name: 'recordingUrl', label: 'Recording of the live class', optional: true, wide: true, hint: 'Add it after the class. Students who missed the class watch it from the class schedule.' },
       { name: 'startsAt', label: 'Date and time', type: 'datetime', optional: true, hint: 'India time. Needed for live classes and tests. It sets the day the class or test appears on.' },
       { name: 'durationMinutes', label: 'Length in minutes', type: 'number', hint: 'For a test, the time limit.' },
       { name: 'teacher', label: 'Teacher', optional: true },
       orderField,
+      { name: 'resultPublished', label: 'Publish test results to students', type: 'toggle', wide: true },
       { name: 'isFree', label: 'Free demo class: anyone can watch, no login or enrolment', type: 'toggle', wide: true }, demo, published,
       { name: 'questions', label: 'Test questions', type: 'questions', wide: true },
     ],

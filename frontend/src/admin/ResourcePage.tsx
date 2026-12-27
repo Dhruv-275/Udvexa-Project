@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -56,7 +56,7 @@ function Editor({ path, resource, id, onDone }: { path: string; resource: Resour
   return <Loaded query={query} loading={<Skeleton className="h-64" />}>{(row) => <EditForm path={path} resource={resource} row={row} onDone={onDone} />}</Loaded>;
 }
 
-export function ResourcePage({ path, resource }: { path: string; resource: Resource }) {
+export function ResourcePage({ path, resource, rowActions }: { path: string; resource: Resource; rowActions?: (row: Row) => ReactNode }) {
   const client = useQueryClient();
   const toast = useToast();
   const [q, setQ] = useState('');
@@ -98,6 +98,7 @@ export function ResourcePage({ path, resource }: { path: string; resource: Resou
             <>
               <DataTable rows={items} columns={resource.columns} onOpen={(r) => setEditing({ id: r.id })} actions={(r) => (
                 <>
+                  {rowActions?.(r)}
                   <button type="button" className={icon} aria-label={`Edit ${resource.nameOf(r)}`} onClick={() => setEditing({ id: r.id })}><Pencil className="size-[18px]" /></button>
                   <button type="button" className={`${icon} hover:!text-danger`} aria-label={`Delete ${resource.nameOf(r)}`} onClick={() => setDeleting(r)}><Trash2 className="size-[18px]" /></button>
                 </>

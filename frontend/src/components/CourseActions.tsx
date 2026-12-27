@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Download, Share2 } from 'lucide-react';
-import type { CourseWithCategory } from '@udvexa/shared';
+import type { CourseWithCategory } from '@/shared';
 import { API_URL } from '@/api/client';
 import { useEnquiry } from '@/context/EnquiryContext';
 import { useToast } from '@/context/ToastContext';

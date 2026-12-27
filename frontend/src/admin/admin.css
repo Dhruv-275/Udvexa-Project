@@ -1,0 +1,232 @@
+/* Scoped Dark SaaS Design System for Udvexa Admin Panel (.udx-admin) */
+.udx-admin {
+  --a-bg: #111014;
+  --a-sidebar: #0B0A0E;
+  --a-card: #1C1921;
+  --a-card-2: #24202B;
+  --a-accent: #B84BE0;
+  --a-accent-2: #8B5CF6;
+  --a-text: #FFFFFF;
+  --a-muted: #A5A0AE;
+  --a-border: rgba(255, 255, 255, 0.08);
+  --a-border-strong: rgba(255, 255, 255, 0.16);
+  --a-input: #15131A;
+  --a-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.72);
+
+  /* Bridge shared dashboard chart CSS vars */
+  --d-card: var(--a-card);
+  --d-card-2: var(--a-card-2);
+  --d-text: var(--a-text);
+  --d-muted: var(--a-muted);
+  --d-border: var(--a-border);
+  --d-track: rgba(255, 255, 255, 0.08);
+  --d-grid: rgba(255, 255, 255, 0.07);
+  --d-grid-zero: rgba(255, 255, 255, 0.16);
+  --d-chart-primary: #B84BE0;
+  --d-chart-secondary: #8B5CF6;
+  --d-shadow: var(--a-shadow);
+
+  background: var(--a-bg);
+  color: var(--a-text);
+  min-height: 100dvh;
+}
+
+.udx-admin[data-theme='light'] {
+  --a-bg: #F6F5FA;
+  --a-sidebar: #FFFFFF;
+  --a-card: #FFFFFF;
+  --a-card-2: #F1EEF8;
+  --a-accent: #9333EA;
+  --a-accent-2: #7C3AED;
+  --a-text: #17151E;
+  --a-muted: #5F5B6B;
+  --a-border: rgba(23, 21, 30, 0.09);
+  --a-border-strong: rgba(23, 21, 30, 0.16);
+  --a-input: #FFFFFF;
+  --a-shadow: 0 10px 28px -14px rgba(23, 21, 30, 0.12);
+
+  --d-track: #E9E4F5;
+  --d-grid: rgba(23, 21, 30, 0.08);
+  --d-grid-zero: rgba(23, 21, 30, 0.18);
+  --d-chart-primary: #9333EA;
+  --d-chart-secondary: #7C3AED;
+}
+
+.udx-admin[data-theme='light'] .text-royal { color: #6D28D9; }
+.udx-admin[data-theme='light'] .link { color: #7C3AED; }
+.udx-admin[data-theme='light'] .link:hover { color: #9333EA; }
+
+.udx-admin[data-theme='light'] .btn-outline:hover:not(:disabled),
+.udx-admin[data-theme='light'] .a-btn-ghost:hover:not(:disabled) {
+  background: #E9E4F5;
+}
+
+.udx-admin[data-theme='light'] dialog::backdrop {
+  background: rgba(23, 21, 30, 0.45);
+}
+
+/* Ensure shared Tailwind utility shades inside existing admin pages stay readable in light mode */
+.udx-admin[data-theme='light'] .text-emerald-300 { color: #047857; }
+.udx-admin[data-theme='light'] .text-emerald-400 { color: #047857; }
+.udx-admin[data-theme='light'] .text-amber-300 { color: #b45309; }
+.udx-admin[data-theme='light'] .text-red-300,
+.udx-admin[data-theme='light'] .text-red-400 { color: #b91c1c; }
+.udx-admin[data-theme='light'] .text-\[\#c4b5fd\] { color: #6d28d9; }
+.udx-admin[data-theme='light'] .text-\[\#e879f9\] { color: #9333ea; }
+.udx-admin[data-theme='light'] .text-\[\#A5A0AE\] { color: #5f5b6b; }
+.udx-admin[data-theme='light'] .bg-black\/25 { background-color: rgba(23, 21, 30, 0.05); }
+.udx-admin[data-theme='light'] .bg-white\/10 { background-color: rgba(23, 21, 30, 0.08); }
+.udx-admin[data-theme='light'] .bg-white\/5,
+.udx-admin[data-theme='light'] .bg-white\/\[0\.06\] { background-color: rgba(23, 21, 30, 0.05); border-color: rgba(23, 21, 30, 0.12); }
+.udx-admin[data-theme='light'] .hover\:bg-white\/\[0\.03\]:hover,
+.udx-admin[data-theme='light'] .hover\:bg-white\/\[0\.04\]:hover,
+.udx-admin[data-theme='light'] .hover\:bg-white\/10:hover { background-color: rgba(124, 58, 237, 0.06); }
+
+.udx-admin h1,
+.udx-admin h2,
+.udx-admin h3,
+.udx-admin h4 {
+  color: var(--a-text);
+}
+
+.udx-admin .text-navy { color: var(--a-text); }
+.udx-admin .text-muted { color: var(--a-muted); }
+.udx-admin .text-royal { color: #c4b5fd; }
+.udx-admin .bg-white { background-color: var(--a-card); }
+.udx-admin .bg-mist { background-color: var(--a-card-2); }
+.udx-admin .border-line { border-color: var(--a-border); }
+.udx-admin .divide-line > :not(:last-child) { border-color: var(--a-border); }
+
+.udx-admin .input,
+.udx-admin .a-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 10px;
+  border: 1px solid var(--a-border-strong);
+  background: var(--a-input);
+  color: var(--a-text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.udx-admin .input::placeholder,
+.udx-admin .a-input::placeholder {
+  color: #746E80;
+}
+
+.udx-admin .input:focus,
+.udx-admin .a-input:focus {
+  outline: none;
+  border-color: var(--a-accent);
+  box-shadow: 0 0 0 3px rgba(184, 75, 224, 0.22);
+}
+
+.udx-admin select.input,
+.udx-admin select.a-input {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23A5A0AE' stroke-width='1.6'%3E%3Cpath d='m1 1.500 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+}
+
+.udx-admin .btn {
+  border-radius: 10px;
+  min-height: 40px;
+  font-size: 0.9375rem;
+}
+
+.udx-admin .btn-primary,
+.udx-admin .a-btn-accent {
+  background: linear-gradient(135deg, var(--a-accent) 0%, var(--a-accent-2) 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 8px 20px -8px rgba(184, 75, 224, 0.55);
+}
+
+.udx-admin .btn-primary:hover:not(:disabled),
+.udx-admin .a-btn-accent:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.udx-admin .btn-outline,
+.udx-admin .a-btn-ghost {
+  background: var(--a-card-2);
+  color: var(--a-text);
+  border: 1px solid var(--a-border-strong);
+}
+
+.udx-admin .btn-outline:hover:not(:disabled),
+.udx-admin .a-btn-ghost:hover:not(:disabled) {
+  border-color: rgba(184, 75, 224, 0.55);
+  background: #2C2735;
+}
+
+.udx-admin dialog {
+  background: var(--a-card);
+  color: var(--a-text);
+  border: 1px solid var(--a-border-strong);
+  box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.85);
+}
+
+.udx-admin dialog::backdrop {
+  background: rgba(5, 4, 8, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.udx-admin .a-card {
+  background: var(--a-card);
+  border: 1px solid var(--a-border);
+  border-radius: 16px;
+  box-shadow: var(--a-shadow);
+}
+
+.udx-admin .a-card-2 {
+  background: var(--a-card-2);
+  border: 1px solid var(--a-border);
+  border-radius: 12px;
+}
+
+.udx-admin .link {
+  color: #c4b5fd;
+}
+
+.udx-admin .link:hover {
+  color: #e879f9;
+}
+
+/* Rich Text Blog Editor (.udx-editor-prose) */
+.udx-editor-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--a-muted);
+}
+
+.udx-editor-prose h1 { font-size: 2rem; font-weight: 800; line-height: 1.2; margin: 1.25em 0 0.5em; }
+.udx-editor-prose h2 { font-size: 1.55rem; font-weight: 700; line-height: 1.25; margin: 1.2em 0 0.45em; }
+.udx-editor-prose h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin: 1.1em 0 0.4em; }
+.udx-editor-prose h4 { font-size: 1.1rem; font-weight: 600; margin: 1em 0 0.35em; }
+.udx-editor-prose h5 { font-size: 1rem; font-weight: 600; margin: 0.9em 0 0.3em; }
+.udx-editor-prose h6 { font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin: 0.9em 0 0.3em; color: var(--a-muted); }
+.udx-editor-prose p { margin: 0.65em 0; line-height: 1.75; }
+.udx-editor-prose ul { list-style: disc; padding-left: 1.5em; margin: 0.7em 0; }
+.udx-editor-prose ol { list-style: decimal; padding-left: 1.5em; margin: 0.7em 0; }
+.udx-editor-prose li { margin: 0.25em 0; }
+.udx-editor-prose a { color: #c4b5fd; text-decoration: underline; text-underline-offset: 3px; }
+.udx-admin[data-theme='light'] .udx-editor-prose a { color: #6d28d9; }
+.udx-editor-prose blockquote { border-left: 3px solid var(--a-accent); padding: 0.4rem 1rem; margin: 1rem 0; background: var(--a-card-2); border-radius: 0 10px 10px 0; color: var(--a-muted); }
+.udx-editor-prose pre { background: #0B0A0E; color: #e2e8f0; padding: 0.9rem 1rem; border-radius: 10px; overflow-x: auto; font-size: 0.875rem; margin: 0.9rem 0; border: 1px solid var(--a-border); }
+.udx-admin[data-theme='light'] .udx-editor-prose pre { background: #1e1b29; color: #f8fafc; }
+.udx-editor-prose code { background: var(--a-card-2); padding: 0.15em 0.35em; border-radius: 5px; font-size: 0.88em; }
+.udx-editor-prose pre code { background: transparent; padding: 0; }
+.udx-editor-prose hr { border: none; border-top: 1px solid var(--a-border-strong); margin: 1.5rem 0; }
+.udx-editor-prose table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+.udx-editor-prose th, .udx-editor-prose td { border: 1px solid var(--a-border-strong); padding: 0.5rem 0.75rem; text-align: left; }
+.udx-editor-prose th { background: var(--a-card-2); font-weight: 600; }
+.udx-editor-prose img { max-width: 100%; border-radius: 10px; margin: 0.9rem auto; display: block; border: 1px solid var(--a-border); }
+.udx-editor-prose img[data-align='left'] { margin-left: 0; margin-right: auto; }
+.udx-editor-prose img[data-align='right'] { margin-left: auto; margin-right: 0; }
+.udx-editor-prose img[data-align='full'] { width: 100%; }
+.udx-editor-prose iframe { max-width: 100%; width: 100%; aspect-ratio: 16/9; height: auto; border-radius: 12px; margin: 1rem 0; }

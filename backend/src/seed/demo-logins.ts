@@ -2,7 +2,7 @@
  * Creates (or resets) one demo admin and one demo student, with fresh random passwords,
  * and writes them to DEMO-LOGINS.txt at the project root. That file is git-ignored.
  *
- *   npm run demo:logins -w @udvexa/api
+ *   npm run demo:logins
  *
  * Running it again gives both accounts new passwords. To remove them, deactivate or delete
  * them in Admin → Students and staff.

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { siteContentSchema, usatSchema } from '@udvexa/shared';
+import { siteContentSchema, usatSchema } from '../../shared';
 import { validate } from '../../middleware/validate';
 import { uploadImage } from '../../services/images';
 import { AppError, created, notFound, ok } from '../../utils/http';

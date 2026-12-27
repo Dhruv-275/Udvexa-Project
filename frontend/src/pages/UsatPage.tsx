@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { Award, BadgePercent, CalendarDays, ChevronRight, CircleCheck, ClipboardList, Gauge, House, Languages, MapPin, Trophy, Users, type LucideIcon } from 'lucide-react';
-import { CURRENT_CLASSES, USAT_GOALS, enquirySchema, type Usat } from '@udvexa/shared';
+import { CURRENT_CLASSES, USAT_GOALS, enquirySchema, type Usat } from '@/shared';
 import { ImageReveal, Reveal } from '@/components/motion';
 import { Photo } from '@/components/ui/Photo';
 import { images } from '@/config/images';

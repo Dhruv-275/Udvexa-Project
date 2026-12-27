@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalendarDays, Check, ChevronDown, ChevronRight, CircleCheck, CircleHelp, ClipboardCheck, Clock, FileText, Hourglass, LogIn, MonitorPlay, NotebookPen, PlayCircle, Radio, Sparkles, Target, TrendingUp, Users, type LucideIcon } from 'lucide-react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import type { CourseWithCategory, Lesson } from '@udvexa/shared';
+import type { CourseWithCategory, Lesson } from '@/shared';
 import { statusOf } from '@/api/client';
 import { Plate } from '@/components/art/Plate';
 import { BrochureButton, ShareButton } from '@/components/CourseActions';
@@ -21,6 +21,7 @@ import { courseImage, facultyImage } from '@/config/images';
 import { useAuth } from '@/context/AuthContext';
 import { useEnquiry } from '@/context/EnquiryContext';
 import { useCourse, useCourses, useFaculty } from '@/hooks/queries';
+import { useFreeEnrollment } from '@/hooks/useFreeEnrollment';
 import { useSeo } from '@/seo/useSeo';
 import { contentService } from '@/services/content';
 import { courseDates, coursePath, discountOf, rupees } from '@/utils/format';
@@ -54,6 +55,17 @@ const Points = ({ items, icon: Icon }: { items: { title: string; text: string }[
 
 function Price({ course, large }: { course: Course; large?: boolean }) {
   const { price, originalPrice, isDemo } = course.pricing;
+  if (course.isFree) {
+    return (
+      <div>
+        <p className="flex flex-wrap items-baseline gap-x-3">
+          <span className={`leading-none font-bold text-success ${large ? 'text-[2.75rem]' : 'text-[2rem]'}`}>FREE</span>
+          {originalPrice > 0 && <><span className="sr-only">instead of</span><s className="text-lg text-muted">{rupees(originalPrice)}</s></>}
+        </p>
+        <p className="mt-2 font-medium text-success">Unlocked without payment for all students</p>
+      </div>
+    );
+  }
   if (!price) return <p className="text-xl font-semibold text-navy">Ask us for the fee</p>;
   return (
     <div>
@@ -69,19 +81,21 @@ function Price({ course, large }: { course: Course; large?: boolean }) {
   );
 }
 
-function Fees({ course, onEnquire }: { course: Course; onEnquire: () => void }) {
+function Fees({ course, onEnquire, busy }: { course: Course; onEnquire: () => void; busy?: boolean }) {
   const { plans, note, price } = course.pricing;
   return (
     <div className="grid overflow-hidden rounded-3xl border border-line shadow-card md:grid-cols-[1fr_1.35fr]">
       <div className="bg-mist p-7">
         <h3 className="!text-lg">Course fee</h3>
         <div className="mt-4"><Price course={course} large /></div>
-        {course.pricing.registrationFee > 0 && <p className="mt-5 border-t border-line pt-4">Registration fee <strong className="font-bold text-navy">{rupees(course.pricing.registrationFee)}</strong></p>}
-        <button type="button" className="btn btn-primary mt-6 w-full !rounded-xl" onClick={onEnquire}>Enrol Now</button>
+        {!course.isFree && course.pricing.registrationFee > 0 && <p className="mt-5 border-t border-line pt-4">Registration fee <strong className="font-bold text-navy">{rupees(course.pricing.registrationFee)}</strong></p>}
+        <button type="button" disabled={busy} className="btn btn-primary mt-6 w-full !rounded-xl" onClick={onEnquire}>{course.isFree ? (busy ? 'Unlocking…' : 'Start Free Course') : 'Enrol Now'}</button>
       </div>
       <div className="p-7">
-        <h3 className="!text-lg">{price && plans.length ? 'Ways to pay' : 'Payment plans'}</h3>
-        {price && plans.length ? (
+        <h3 className="!text-lg">{course.isFree ? 'Free testing access' : price && plans.length ? 'Ways to pay' : 'Payment plans'}</h3>
+        {course.isFree ? (
+          <p className="mt-3 text-muted">This course is temporarily free. Sign in or register as a student to unlock all classes and the practice test immediately without payment.</p>
+        ) : price && plans.length ? (
           <ul className="mt-2 divide-y divide-line">
             {plans.map((p) => (
               <li key={p.name} className="flex items-start justify-between gap-6 py-4">
@@ -178,6 +192,7 @@ function CourseDetail({ course }: { course: Course }) {
   const faculty = useFaculty();
   const enquire = useEnquiry();
   const { user } = useAuth();
+  const { enrollFree, busyId } = useFreeEnrollment();
   const { hash, pathname } = useLocation();
   const lessonsQuery = useQuery({ queryKey: ['lessons', course.slug, user?.id ?? ''], queryFn: () => contentService.lessons(course.slug) });
   const lessons = lessonsQuery.data?.lessons ?? [];
@@ -191,8 +206,9 @@ function CourseDetail({ course }: { course: Course }) {
     // Only on arrival: the browser follows links clicked after that.
   }, []);
 
-  const enrol = () => enquire({ type: 'enrol', course: course.title });
+  const enrol = () => (course.isFree ? void enrollFree(course) : enquire({ type: 'enrol', course: course.title }));
   const demo = () => enquire({ type: 'demo', course: course.title });
+  const enrollingFree = busyId === course.id;
   const teachers = faculty.data?.filter((f) => course.subjects.includes(f.subject)) ?? [];
   const related = courses.data?.filter((c) => c.category?.slug === course.category?.slug && c.id !== course.id).slice(0, 3) ?? [];
   const available = course.classes.filter((c) => c.isAvailable);
@@ -233,7 +249,7 @@ function CourseDetail({ course }: { course: Course }) {
     { id: 'material', label: 'Material', show: material.length > 0, body: <Section id="material" title="Study material"><Tiles items={material} icon={NotebookPen} /></Section> },
     { id: 'tests', label: 'Tests', show: tests.length > 0, body: <Section id="tests" title="Test series"><Tests items={tests} /></Section> },
     { id: 'support', label: 'Support', show: course.support.length > 0, body: <Section id="support" title="Doubts, progress and mentoring"><Points items={course.support} icon={TrendingUp} /></Section> },
-    { id: 'fees', label: 'Fees', show: true, body: <Section id="fees" title="Fees and payment plans"><Reveal><Fees course={course} onEnquire={enrol} /></Reveal></Section> },
+    { id: 'fees', label: 'Fees', show: true, body: <Section id="fees" title="Fees and payment plans"><Reveal><Fees course={course} onEnquire={enrol} busy={enrollingFree} /></Reveal></Section> },
     { id: 'faqs', label: 'Questions', show: course.faqs.length > 0, body: <Section id="faqs" title={`Questions about ${course.title}`}><Accordion items={course.faqs.map((f) => ({ id: f.question, ...f }))} /></Section> },
   ].filter((s) => s.show);
 
@@ -261,12 +277,26 @@ function CourseDetail({ course }: { course: Course }) {
               {facts.map(([Icon, k, v]) => <div key={k} className="flex gap-3"><Icon className="mt-0.5 size-5 shrink-0 text-amber" strokeWidth={1.75} aria-hidden /><div><dt className="text-[0.9375rem] text-slate-300">{k}</dt><dd className="font-medium">{v}</dd></div></div>)}
             </dl>
             <div className="mt-8 flex flex-wrap items-baseline gap-x-3 gap-y-2">
-              <span className="text-[2.25rem] leading-none font-bold">{course.pricing.price ? rupees(course.pricing.price) : 'Ask us for the fee'}</span>
-              {discountOf(course.pricing) > 0 && <><s className="text-lg text-slate-300">{rupees(course.pricing.originalPrice)}</s><span className="font-medium text-amber">{discountOf(course.pricing)}% off</span></>}
-              {(course.pricing.isDemo || course.scheduleIsDemo) && <DemoTag>Demo fee and dates</DemoTag>}
+              {course.isFree ? (
+                <>
+                  <span className="text-[2.25rem] leading-none font-bold text-emerald-400">FREE</span>
+                  {course.pricing.originalPrice > 0 && <s className="text-lg text-slate-300">{rupees(course.pricing.originalPrice)}</s>}
+                  <span className="rounded-full bg-emerald-500/20 px-3 py-0.5 text-sm font-semibold text-emerald-300">Free full access</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[2.25rem] leading-none font-bold">{course.pricing.price ? rupees(course.pricing.price) : 'Ask us for the fee'}</span>
+                  {discountOf(course.pricing) > 0 && <><s className="text-lg text-slate-300">{rupees(course.pricing.originalPrice)}</s><span className="font-medium text-amber">{discountOf(course.pricing)}% off</span></>}
+                  {(course.pricing.isDemo || course.scheduleIsDemo) && <DemoTag>Demo fee and dates</DemoTag>}
+                </>
+              )}
             </div>
             <div className="mt-7 flex flex-wrap gap-3">
-              <button type="button" className="btn btn-go !rounded-xl bg-white text-navy hover:bg-tint" onClick={enrol}>Enrol Now<ChevronRight className="size-[18px]" aria-hidden /></button>
+              {course.isFree && access.enrolled ? (
+                <Link to={`/student/courses/${course.slug}`} className="btn btn-go !rounded-xl bg-white text-navy hover:bg-tint">Open Student Portal<ChevronRight className="size-[18px]" aria-hidden /></Link>
+              ) : (
+                <button type="button" disabled={enrollingFree} className="btn btn-go !rounded-xl bg-white text-navy hover:bg-tint" onClick={enrol}>{course.isFree ? (enrollingFree ? 'Unlocking…' : 'Start Free Course') : 'Enrol Now'}<ChevronRight className="size-[18px]" aria-hidden /></button>
+              )}
               <button type="button" className="btn !rounded-xl border border-white/50 text-white hover:border-white hover:bg-white/10" onClick={demo}>Book a Free Demo</button>
               <BrochureButton course={course} className="btn !px-3 text-white hover:underline" />
             </div>
@@ -285,19 +315,19 @@ function CourseDetail({ course }: { course: Course }) {
               <div className="mt-2">
                 <p className="flex items-center gap-2 font-semibold text-success"><CircleCheck className="size-5" aria-hidden />You are enrolled</p>
                 <div className="mt-5 grid gap-3">
-                  <a href="#classes" className="btn btn-primary btn-go !rounded-xl"><PlayCircle className="size-[18px]" aria-hidden />Go to classes</a>
-                  <a href="#syllabus" className="btn btn-outline !rounded-xl">Browse lectures</a>
+                  <Link to={`/student/courses/${course.slug}`} className="btn btn-primary btn-go !rounded-xl"><PlayCircle className="size-[18px]" aria-hidden />Open Student Portal</Link>
+                  <a href="#classes" className="btn btn-outline !rounded-xl">Preview schedule</a>
                 </div>
               </div>
             ) : (
               <>
                 <Price course={course} />
                 <div className="mt-6 grid gap-3">
-                  <button type="button" className="btn btn-primary btn-go !rounded-xl" onClick={enrol}>Enrol Now<ChevronRight className="size-[18px]" aria-hidden /></button>
+                  <button type="button" disabled={enrollingFree} className="btn btn-primary btn-go !rounded-xl" onClick={enrol}>{course.isFree ? (enrollingFree ? 'Unlocking…' : 'Start Free Course') : 'Enrol Now'}<ChevronRight className="size-[18px]" aria-hidden /></button>
                   <button type="button" className="btn btn-outline !rounded-xl" onClick={demo}>Book a Free Demo</button>
                   <BrochureButton course={course} className="btn !rounded-xl bg-slate-100 text-navy hover:bg-slate-200" label="Download brochure" />
                 </div>
-                {!user && <Link to="/login" state={{ from: pathname }} className="mt-4 flex items-center justify-center gap-2 text-[0.9375rem] font-medium text-royal hover:underline"><LogIn className="size-4" aria-hidden />Enrolled already? Log in</Link>}
+                {!user && <Link to="/student/login" state={{ from: pathname }} className="mt-4 flex items-center justify-center gap-2 text-[0.9375rem] font-medium text-royal hover:underline"><LogIn className="size-4" aria-hidden />Enrolled already? Log in</Link>}
               </>
             )}
             <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-[0.9375rem]">
@@ -326,8 +356,8 @@ function CourseDetail({ course }: { course: Course }) {
       {related.length > 0 && <section className="wrap section"><SectionHeading title={`More in ${course.category?.name}`} /><div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{related.map((c) => <CourseCard key={c.id} course={c} />)}</div></section>}
 
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-line bg-white px-5 py-3 lg:hidden">
-        <p className="leading-tight"><span className="block text-xl font-bold text-navy">{course.pricing.price ? rupees(course.pricing.price) : 'Ask for the fee'}</span>{course.pricing.price > 0 && course.pricing.isDemo && <span className="text-sm text-[#92400e]">Demo fee</span>}</p>
-        {access.enrolled ? <a href="#classes" className="btn btn-primary !rounded-xl">Go to classes</a> : <button type="button" className="btn btn-primary !rounded-xl" onClick={enrol}>Enrol Now</button>}
+        <p className="leading-tight"><span className={`block text-xl font-bold ${course.isFree ? 'text-success' : 'text-navy'}`}>{course.isFree ? 'FREE' : course.pricing.price ? rupees(course.pricing.price) : 'Ask for the fee'}</span>{!course.isFree && course.pricing.price > 0 && course.pricing.isDemo && <span className="text-sm text-[#92400e]">Demo fee</span>}</p>
+        {access.enrolled ? <Link to={`/student/courses/${course.slug}`} className="btn btn-primary !rounded-xl">Open Student Portal</Link> : <button type="button" disabled={enrollingFree} className="btn btn-primary !rounded-xl" onClick={enrol}>{course.isFree ? (enrollingFree ? 'Unlocking…' : 'Start Free Course') : 'Enrol Now'}</button>}
       </div>
 
       <ClassPlayer slug={course.slug} courseTitle={course.title} lesson={playing?.kind === 'test' ? null : playing} onClose={() => setPlaying(null)} />

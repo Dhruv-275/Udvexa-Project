@@ -1,6 +1,6 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { User } from '@udvexa/shared';
+import type { User } from '@/shared';
 import { renewSession, setAccessToken, setSessionEndHandler, statusOf } from '@/api/client';
 import { authService } from '@/services/auth';
 
@@ -29,6 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     queryClient.removeQueries({ queryKey: ['admin'] });
     queryClient.removeQueries({ queryKey: ['me'] });
+    queryClient.removeQueries({ queryKey: ['student'] });
+    queryClient.removeQueries({ queryKey: ['lessons'] });
+    queryClient.removeQueries({ queryKey: ['play'] });
   }, [queryClient]);
 
   useEffect(() => {
@@ -40,6 +43,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Auth>(() => ({
     user, checking, setUser,
     begin: (session) => {
+      queryClient.removeQueries({ queryKey: ['admin'] });
+      queryClient.removeQueries({ queryKey: ['me'] });
+      queryClient.removeQueries({ queryKey: ['student'] });
+      queryClient.removeQueries({ queryKey: ['lessons'] });
+      queryClient.removeQueries({ queryKey: ['play'] });
       localStorage.setItem(HINT, '1');
       setAccessToken(session.accessToken);
       setUser(session.user);
@@ -48,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await authService.logout();
       clear();
     },
-  }), [user, checking, clear]);
+  }), [user, checking, clear, queryClient]);
 
   return <Context value={value}>{children}</Context>;
 }

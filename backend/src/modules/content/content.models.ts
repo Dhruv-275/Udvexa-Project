@@ -12,19 +12,9 @@ const achievementSchema = new Schema({ studentName: required, exam: required, re
 const faqSchema = new Schema({ question: required, answer: required, group: text, order, isPublished: flag(true) }, baseOptions);
 for (const s of [facultySchema, testimonialSchema, achievementSchema, faqSchema]) (s as Schema).index({ isPublished: 1, order: 1 });
 
-const blogSchema = new Schema({
-  title: required,
-  slug: { type: String, required: true, unique: true },
-  excerpt: required, body: required, author: required,
-  tags: [String],
-  image: text,
-  isPublished: flag(false),
-  publishedAt: { type: Date, default: null },
-}, baseOptions);
-blogSchema.index({ isPublished: 1, publishedAt: -1 });
+export { Blog, BlogCategory, BlogMedia } from '../blogs/blog.model';
 
 export const Faculty = model('Faculty', facultySchema) as unknown as Model<any>;
 export const Testimonial = model('Testimonial', testimonialSchema) as unknown as Model<any>;
 export const Achievement = model('Achievement', achievementSchema) as unknown as Model<any>;
 export const FAQ = model('FAQ', faqSchema) as unknown as Model<any>;
-export const Blog = model('Blog', blogSchema) as unknown as Model<any>;

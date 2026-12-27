@@ -2,19 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronLeft, ChevronRight, Clock, Lock, LogIn, X } from 'lucide-react';
-import type { Lesson, TestResult, TestSession } from '@udvexa/shared';
+import type { Lesson, TestAnswerValue, TestResult, TestSession } from '@/shared';
 import { messageOf, statusOf } from '@/api/client';
 import { Modal } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/States';
 import { useAuth } from '@/context/AuthContext';
 import { contentService } from '@/services/content';
 
-type Answers = (number | null)[];
 const LETTERS = ['A', 'B', 'C', 'D'];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const isAnswered = (val: TestAnswerValue) =>
+  Array.isArray(val) ? val.length > 0 : val !== null && val !== undefined && String(val).trim() !== '';
 
 function Paper({ slug, lesson, session, onResult }: { slug: string; lesson: Lesson; session: Extract<TestSession, { status: 'open' }>; onResult: (r: TestResult) => void }) {
-  const [answers, setAnswers] = useState<Answers>(session.answers);
+  const [answers, setAnswers] = useState<TestAnswerValue[]>(session.answers);
   const [at, setAt] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
@@ -33,7 +34,6 @@ function Paper({ slug, lesson, session, onResult }: { slug: string; lesson: Less
     } catch (e) { setError(messageOf(e)); setSending(false); }
   };
 
-  // The clock runs from the server's time left; at zero the answers so far are submitted.
   useEffect(() => {
     const tick = setInterval(() => {
       const s = Math.max(0, Math.round((deadline.current - Date.now()) / 1000));
@@ -42,7 +42,7 @@ function Paper({ slug, lesson, session, onResult }: { slug: string; lesson: Less
     }, 1000);
     return () => clearInterval(tick);
   }, []);
-  // Answers are saved as the student goes, so closing the window or losing the connection keeps them.
+
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
@@ -51,8 +51,15 @@ function Paper({ slug, lesson, session, onResult }: { slug: string; lesson: Less
   }, [answers]);
 
   const q = session.questions[at];
-  const answered = answers.filter((a) => a !== null).length;
-  const pick = (o: number | null) => setAnswers((a) => a.map((v, i) => (i === at ? o : v)));
+  const qType = q.type ?? 'mcq';
+  const answered = answers.filter(isAnswered).length;
+  const pick = (val: TestAnswerValue) => setAnswers((a) => a.map((v, i) => (i === at ? val : v)));
+  const toggleMulti = (o: number) => {
+    const prev = Array.isArray(answers[at]) ? (answers[at] as number[]) : [];
+    const next = prev.includes(o) ? prev.filter((x) => x !== o) : [...prev, o].sort((a, b) => a - b);
+    pick(next.length ? next : null);
+  };
+
   return (
     <div>
       <div className="sticky -top-6 z-10 -mx-6 mb-5 flex flex-wrap items-center justify-between gap-3 border-y border-line bg-white px-6 py-3 sm:-top-8 sm:-mx-8 sm:px-8">
@@ -73,22 +80,49 @@ function Paper({ slug, lesson, session, onResult }: { slug: string; lesson: Less
         </div>
       ) : (
         <>
-          <p className="text-lg whitespace-pre-wrap text-navy">{q.text}</p>
-          <div role="radiogroup" aria-label={`Options for question ${at + 1}`} className="mt-5 space-y-2.5">
-            {q.options.map((text, o) => {
-              const on = answers[at] === o;
-              return (
-                <button key={o} type="button" role="radio" aria-checked={on} onClick={() => pick(o)}
-                  className={`flex w-full items-start gap-3 rounded-xl border-2 p-3.5 text-left transition-colors ${on ? 'border-royal bg-[#eef2ff]' : 'border-line hover:border-royal/40'}`}>
-                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold ${on ? 'bg-royal text-white' : 'bg-slate-100 text-navy'}`}>{LETTERS[o]}</span>
-                  <span className="pt-0.5 whitespace-pre-wrap">{text}</span>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
+            <span>{qType === 'multiple' ? 'Multiple correct' : qType === 'numerical' ? 'Numerical answer' : 'Single choice'}</span>
           </div>
+          <p className="mt-1.5 text-lg whitespace-pre-wrap text-navy">{q.text}</p>
+          {q.imageUrl && <img src={q.imageUrl} alt={`Question ${at + 1}`} className="mt-3 max-h-64 rounded-xl border border-line object-contain" />}
+
+          {qType === 'numerical' ? (
+            <div className="mt-5">
+              <label className="mb-1.5 block text-sm font-medium text-navy">Enter numerical value</label>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={typeof answers[at] === 'number' || typeof answers[at] === 'string' ? String(answers[at]) : ''}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (v === '') { pick(null); return; }
+                  pick(v);
+                }}
+                placeholder="Type your numerical answer"
+                className="w-full max-w-xs rounded-xl border-2 border-line px-4 py-3 text-lg text-navy focus:border-royal focus:outline-none"
+              />
+            </div>
+          ) : (
+            <div role={qType === 'multiple' ? 'group' : 'radiogroup'} aria-label={`Options for question ${at + 1}`} className="mt-5 space-y-2.5">
+              {q.options.map((text, o) => {
+                const on = qType === 'multiple'
+                  ? Array.isArray(answers[at]) && (answers[at] as number[]).includes(o)
+                  : answers[at] === o;
+                return (
+                  <button key={o} type="button" role={qType === 'multiple' ? 'checkbox' : 'radio'} aria-checked={on}
+                    onClick={() => (qType === 'multiple' ? toggleMulti(o) : pick(o))}
+                    className={`flex w-full items-start gap-3 rounded-xl border-2 p-3.5 text-left transition-colors ${on ? 'border-royal bg-[#eef2ff]' : 'border-line hover:border-royal/40'}`}>
+                    <span className={`grid size-7 shrink-0 place-items-center ${qType === 'multiple' ? 'rounded-md' : 'rounded-full'} text-sm font-bold ${on ? 'bg-royal text-white' : 'bg-slate-100 text-navy'}`}>{LETTERS[o] ?? o + 1}</span>
+                    <span className="pt-0.5 whitespace-pre-wrap">{text}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <button type="button" className="btn btn-outline btn-sm !rounded-lg" disabled={at === 0} onClick={() => setAt(at - 1)}><ChevronLeft className="size-4" aria-hidden />Previous</button>
-            {answers[at] !== null && <button type="button" className="link text-[0.9375rem]" onClick={() => pick(null)}>Clear answer</button>}
+            {isAnswered(answers[at]) && <button type="button" className="link text-[0.9375rem]" onClick={() => pick(null)}>Clear answer</button>}
             {at < session.questions.length - 1
               ? <button type="button" className="btn btn-primary btn-sm !rounded-lg" onClick={() => setAt(at + 1)}>Next<ChevronRight className="size-4" aria-hidden /></button>
               : <button type="button" className="btn btn-primary btn-sm !rounded-lg" onClick={() => setConfirming(true)}>Finish</button>}
@@ -97,8 +131,8 @@ function Paper({ slug, lesson, session, onResult }: { slug: string; lesson: Less
             <p className="mb-2.5 text-[0.9375rem] text-muted">{answered} answered · {session.questions.length - answered} left · +{session.marksCorrect} right{session.marksWrong ? `, −${session.marksWrong} wrong` : ''}</p>
             <div className="flex flex-wrap gap-1.5">
               {session.questions.map((_, i) => (
-                <button key={i} type="button" aria-label={`Go to question ${i + 1}${answers[i] !== null ? ', answered' : ''}`} onClick={() => setAt(i)}
-                  className={`size-9 rounded-lg text-sm font-semibold ${answers[i] !== null ? 'bg-navy text-white' : 'bg-slate-100 text-navy'} ${i === at ? 'ring-2 ring-royal ring-offset-2' : ''}`}>{i + 1}</button>
+                <button key={i} type="button" aria-label={`Go to question ${i + 1}${isAnswered(answers[i]) ? ', answered' : ''}`} onClick={() => setAt(i)}
+                  className={`size-9 rounded-lg text-sm font-semibold ${isAnswered(answers[i]) ? 'bg-navy text-white' : 'bg-slate-100 text-navy'} ${i === at ? 'ring-2 ring-royal ring-offset-2' : ''}`}>{i + 1}</button>
               ))}
             </div>
           </div>
@@ -109,6 +143,15 @@ function Paper({ slug, lesson, session, onResult }: { slug: string; lesson: Less
 }
 
 function Result({ result }: { result: TestResult }) {
+  if (result.pendingPublication) {
+    return (
+      <div className="rounded-2xl bg-mist p-6 text-center">
+        <Clock className="mx-auto size-10 text-royal" aria-hidden />
+        <h3 className="mt-3 !text-xl text-navy">Test submitted</h3>
+        <p className="mt-2 text-muted">Your answers have been recorded safely. Detailed scores and answer key will appear here once published by your faculty.</p>
+      </div>
+    );
+  }
   return (
     <div>
       <div className="rounded-2xl bg-navy p-6 text-white">
@@ -123,27 +166,43 @@ function Result({ result }: { result: TestResult }) {
       </div>
       <h3 className="mt-7 mb-3 !text-lg">Answers</h3>
       <ol className="space-y-4">
-        {result.questions.map((q, i) => (
-          <li key={i} className="rounded-2xl border border-line p-4">
-            <p className="font-semibold whitespace-pre-wrap text-navy"><span className="text-muted">{i + 1}. </span>{q.text}</p>
-            {q.yours === null && <p className="mt-1 text-sm font-semibold text-muted">Not answered</p>}
-            <ul className="mt-3 space-y-1.5">
-              {q.options.map((text, o) => {
-                const right = o === q.answer;
-                const wrongPick = o === q.yours && !right;
-                return (
-                  <li key={o} className={`flex items-start gap-2.5 rounded-lg px-3 py-2 ${right ? 'bg-[#dcfce7] text-[#14532d]' : wrongPick ? 'bg-[#fee2e2] text-[#7f1d1d]' : ''}`}>
-                    <span className="font-semibold">{LETTERS[o]}</span><span className="flex-1 whitespace-pre-wrap">{text}</span>
-                    {right && <Check className="size-5 shrink-0" aria-label="Right answer" />}
-                    {wrongPick && <X className="size-5 shrink-0" aria-label="Your answer" />}
-                    {right && o === q.yours && <span className="sr-only">Your answer</span>}
-                  </li>
-                );
-              })}
-            </ul>
-            {q.explanation && <p className="mt-3 rounded-lg bg-mist px-3 py-2 text-[0.9375rem] whitespace-pre-wrap"><span className="font-semibold text-navy">Explanation: </span>{q.explanation}</p>}
-          </li>
-        ))}
+        {result.questions.map((q, i) => {
+          const qType = q.type ?? 'mcq';
+          const yoursEmpty = !isAnswered(q.yours);
+          return (
+            <li key={i} className="rounded-2xl border border-line p-4">
+              <p className="font-semibold whitespace-pre-wrap text-navy"><span className="text-muted">{i + 1}. </span>{q.text}</p>
+              {yoursEmpty && <p className="mt-1 text-sm font-semibold text-muted">Not answered</p>}
+              {qType === 'numerical' ? (
+                <div className="mt-3 space-y-1 text-sm">
+                  <p>Your answer: <span className="font-semibold text-navy">{yoursEmpty ? '—' : String(q.yours)}</span></p>
+                  <p>Correct answer: <span className="font-semibold text-[#14532d]">{q.numericalAnswer ?? q.answer ?? '—'}</span></p>
+                </div>
+              ) : (
+                <ul className="mt-3 space-y-1.5">
+                  {q.options.map((text, o) => {
+                    const right = qType === 'multiple'
+                      ? (q.correctAnswers ?? []).includes(o)
+                      : o === q.answer;
+                    const picked = qType === 'multiple'
+                      ? Array.isArray(q.yours) && q.yours.includes(o)
+                      : o === q.yours;
+                    const wrongPick = picked && !right;
+                    return (
+                      <li key={o} className={`flex items-start gap-2.5 rounded-lg px-3 py-2 ${right ? 'bg-[#dcfce7] text-[#14532d]' : wrongPick ? 'bg-[#fee2e2] text-[#7f1d1d]' : ''}`}>
+                        <span className="font-semibold">{LETTERS[o] ?? o + 1}</span><span className="flex-1 whitespace-pre-wrap">{text}</span>
+                        {right && <Check className="size-5 shrink-0" aria-label="Right answer" />}
+                        {wrongPick && <X className="size-5 shrink-0" aria-label="Your answer" />}
+                        {right && picked && <span className="sr-only">Your answer</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {q.explanation && <p className="mt-3 rounded-lg bg-mist px-3 py-2 text-[0.9375rem] whitespace-pre-wrap"><span className="font-semibold text-navy">Explanation: </span>{q.explanation}</p>}
+            </li>
+          );
+        })}
       </ol>
     </div>
   );
@@ -174,8 +233,8 @@ export function TestRunner({ slug, lesson, onClose }: { slug: string; lesson: Le
             <div className="rounded-2xl bg-slate-100 p-8 text-center">
               <Lock className="mx-auto size-9 text-slate-400" aria-hidden />
               <p className="mt-3 text-lg font-semibold text-navy">{!user ? 'Log in to take this test.' : messageOf(error)}</p>
-              {!user && <p className="mt-1 text-muted">Any student with an account can take it.</p>}
-              {(!user || statusOf(error) === 401) && <Link to="/login" state={{ from: pathname }} onClick={onClose} className="btn btn-primary mt-5 !rounded-xl"><LogIn className="size-[18px]" aria-hidden />Log in</Link>}
+              {!user && <p className="mt-1 text-muted">Only enrolled students can attempt this test.</p>}
+              {(!user || statusOf(error) === 401) && <Link to="/student/login" state={{ from: pathname }} onClick={onClose} className="btn btn-primary mt-5 !rounded-xl"><LogIn className="size-[18px]" aria-hidden />Student log in</Link>}
             </div>
           ) : !session ? <Skeleton className="h-72 w-full rounded-2xl" />
             : session.status === 'submitted' ? <Result result={session.result} />

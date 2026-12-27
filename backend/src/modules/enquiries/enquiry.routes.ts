@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
-import { callbackSchema, enquirySchema, enquiryUpdateSchema } from '@udvexa/shared';
+import { callbackSchema, enquirySchema, enquiryUpdateSchema } from '../../shared';
 import { env } from '../../config/env';
 import { optionalAuth } from '../../middleware/auth';
 import { enquiryLimiter } from '../../middleware/rateLimit';

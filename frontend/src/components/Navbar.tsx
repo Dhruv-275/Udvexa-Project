@@ -37,7 +37,7 @@ function Dropdown({ label, active, pathname, badge, align = 'center', children }
         {badge && <New className="absolute -top-2.5 -right-5" />}
       </button>
       {active && <span aria-hidden className="absolute inset-x-0 -bottom-[18px] h-[3px] rounded-full bg-royal" />}
-      {open && <div className={`absolute top-full pt-3 ${align === 'left' ? '-left-4' : 'left-1/2 -translate-x-1/2'}`}>{children}</div>}
+      {open && <div className={`absolute top-full z-50 pt-5 whitespace-normal ${align === 'left' ? '-left-4' : 'left-1/2 -translate-x-1/2'}`}>{children}</div>}
     </div>
   );
 }
@@ -47,10 +47,13 @@ const menuCard = 'rounded-2xl border border-line bg-white py-2 shadow-sheet';
 function ScholarshipMenu({ pathname }: { pathname: string }) {
   return (
     <Dropdown label="Scholarships" pathname={pathname} active={pathname === '/usat'} badge>
-      <div className={`${menuCard} w-80 px-2`}>
-        <Link to="/usat" className="flex gap-3 rounded-xl p-3 hover:bg-mist">
+      <div className={`${menuCard} w-[22rem] max-w-[calc(100vw-2rem)] px-2`}>
+        <Link to="/usat" className="flex items-start gap-3.5 rounded-xl p-3 hover:bg-mist">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tint text-royal"><Award className="size-[22px]" strokeWidth={1.75} aria-hidden /></span>
-          <span><span className="flex items-center gap-2 font-semibold text-navy">USAT <New /></span><span className="text-[0.9375rem] text-muted">Udvexa Scholarship Admission Test, Classes 6 to 12</span></span>
+          <span className="min-w-0">
+            <span className="flex items-center gap-2 font-semibold text-navy">USAT <New /></span>
+            <span className="mt-0.5 block text-[0.9375rem] leading-snug text-muted">Udvexa Scholarship Admission Test, Classes 6 to 12</span>
+          </span>
         </Link>
       </div>
     </Dropdown>
@@ -112,7 +115,7 @@ export function Navbar() {
               Courses <ChevronDown className={`size-4 transition-transform ${dropdown ? 'rotate-180' : ''}`} aria-hidden />
             </button>
             {dropdown && (
-              <div className="absolute inset-x-0 top-full -mt-4 pt-4">
+              <div className="absolute inset-x-0 top-full z-50 -mt-4 pt-4 whitespace-normal">
                 <div className="border-y border-line bg-white shadow-sheet">
                   <div className="wrap grid grid-cols-4 gap-10 py-9">
                     <CourseLinks />

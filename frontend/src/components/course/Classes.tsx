@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
-import { Atom, BookOpen, Brain, ClipboardList, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock, Dna, ExternalLink, FlaskConical, Leaf, Lock, LogIn, Microscope, PawPrint, PlayCircle, Radio, Sigma, Video, type LucideIcon } from 'lucide-react';
-import type { CourseWithCategory, Lesson } from '@udvexa/shared';
+import { Atom, BookOpen, Brain, ClipboardList, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock, Dna, ExternalLink, FlaskConical, Leaf, Lock, LogIn, MessageSquare, Microscope, PawPrint, PlayCircle, Radio, Send, Sigma, Video, type LucideIcon } from 'lucide-react';
+import type { CourseWithCategory, Lesson } from '@/shared';
 import { messageOf, statusOf } from '@/api/client';
 import { DemoTag } from '@/components/ui/DemoTag';
 import { Modal } from '@/components/ui/Modal';
@@ -29,10 +29,82 @@ const liveState = (l: Lesson, now: number) => {
   return 'later';
 };
 
+/* ---------- Live chat inside class player ---------- */
+function LiveChatPanel({ slug, lessonId }: { slug: string; lessonId: string }) {
+  const [msg, setMsg] = useState('');
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState('');
+  const chatQuery = useQuery({
+    queryKey: ['lesson-chat', slug, lessonId],
+    queryFn: () => contentService.lessonChat(slug, lessonId),
+    refetchInterval: 8000,
+    retry: false,
+  });
+
+  if (chatQuery.isError) return null;
+  const messages = chatQuery.data?.messages ?? [];
+  const disabled = chatQuery.data?.chatDisabled;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = msg.trim();
+    if (!trimmed || sending) return;
+    setSending(true); setErr('');
+    try {
+      await contentService.sendLessonChat(slug, lessonId, trimmed);
+      setMsg('');
+      await chatQuery.refetch();
+    } catch (error) {
+      setErr(messageOf(error));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="mt-4 rounded-2xl border border-line bg-slate-50 p-4">
+      <div className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-navy">
+        <MessageSquare className="size-4 text-royal" aria-hidden />
+        <span>Live Class Discussion</span>
+        {disabled && <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Chat paused</span>}
+      </div>
+      <div className="max-h-44 space-y-2 overflow-y-auto pr-1 text-sm">
+        {messages.length === 0 ? (
+          <p className="text-muted">No messages yet. Ask your doubt during class.</p>
+        ) : messages.map((m) => (
+          <div key={m.id} className="rounded-xl bg-white px-3 py-2 shadow-xs">
+            <p className="text-xs font-semibold text-navy">{m.userName} <span className="font-normal text-muted">({m.userRole})</span></p>
+            <p className="mt-0.5 text-slate-700">{m.message}</p>
+          </div>
+        ))}
+      </div>
+      {!disabled && (
+        <form onSubmit={submit} className="mt-3 flex gap-2">
+          <input
+            type="text"
+            value={msg}
+            onChange={(e) => setMsg(e.target.value)}
+            placeholder="Write a question or message…"
+            maxLength={500}
+            className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2 text-sm"
+          />
+          <button type="submit" disabled={sending || !msg.trim()} className="btn btn-sm btn-primary !rounded-xl">
+            <Send className="size-4" aria-hidden />Send
+          </button>
+        </form>
+      )}
+      {err && <p className="mt-1.5 text-xs text-danger">{err}</p>}
+    </div>
+  );
+}
+
 /* ---------- The player ---------- */
 export function ClassPlayer({ slug, courseTitle, lesson, onClose }: { slug: string; courseTitle: string; lesson: Lesson | null; onClose: () => void }) {
   const enquire = useEnquiry();
   const { pathname } = useLocation();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const lastSavedAt = useRef(0);
+  const resumedRef = useRef(false);
   const query = useQuery({
     queryKey: ['play', slug, lesson?.id], queryFn: () => contentService.play(slug, lesson!.id),
     enabled: Boolean(lesson), retry: false, staleTime: 0, gcTime: 0,
@@ -44,21 +116,42 @@ export function ClassPlayer({ slug, courseTitle, lesson, onClose }: { slug: stri
   const client = useQueryClient();
   const [done, setDone] = useState(false);
   const [marking, setMarking] = useState(false);
-  useEffect(() => setDone(Boolean(lesson?.myProgress?.completed)), [lesson?.id]);
+  useEffect(() => {
+    setDone(Boolean(lesson?.myProgress?.completed));
+    resumedRef.current = false;
+    lastSavedAt.current = 0;
+  }, [lesson?.id]);
   // Students mark a lecture or recording done; a video file marks itself at the end. Joining a live class counts as attending it.
-  const isLiveNow = lesson?.kind === 'live' && lesson.startsAt && liveState(lesson, Date.now()) !== 'ended';
+  const isLiveNow = lesson?.kind === 'live' && (lesson.status === 'live' || (lesson.startsAt && liveState(lesson, Date.now()) !== 'ended'));
+  const youtubeEmbedId = data?.type === 'iframe' ? data.src.match(/youtube-nocookie\.com\/embed\/([\w-]{11})/)?.[1] : null;
   const canMark = user?.role === 'student' && lesson && !isLiveNow && data;
   const markDone = async () => {
     if (!lesson || done || marking) return;
     setMarking(true);
-    try { await contentService.complete(slug, lesson.id); setDone(true); client.invalidateQueries({ queryKey: ['lessons', slug] }); client.invalidateQueries({ queryKey: ['me', 'dashboard'] }); } catch { /* the button stays, so the student can try again */ }
+    try { await contentService.complete(slug, lesson.id); setDone(true); client.invalidateQueries({ queryKey: ['lessons', slug] }); client.invalidateQueries({ queryKey: ['me', 'dashboard'] }); client.invalidateQueries({ queryKey: ['student'] }); } catch { /* the button stays, so the student can try again */ }
     setMarking(false);
+  };
+  const persistProgress = () => {
+    const el = videoRef.current;
+    if (!el || !lesson || user?.role !== 'student') return;
+    if (Date.now() - lastSavedAt.current < 8000) return;
+    lastSavedAt.current = Date.now();
+    contentService.saveProgress(slug, lesson.id, Math.floor(el.currentTime), Number.isFinite(el.duration) ? Math.floor(el.duration) : undefined).catch(() => undefined);
   };
   return (
     <Modal wide open={Boolean(lesson)} title={lesson?.title ?? ''} onClose={onClose}>
       {lesson && (
         <div>
-          <p className="-mt-2 mb-5 text-muted">{[lesson.subject, lesson.chapter !== lesson.title && lesson.chapter, lesson.kind === 'live' && lesson.startsAt ? liveWhen(lesson.startsAt) : minutes(lesson.durationMinutes)].filter(Boolean).join(' · ')}</p>
+          <div className="-mt-2 mb-5 flex flex-wrap items-center gap-2 text-muted">
+            {lesson.kind === 'live' && lesson.status === 'live' && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fee2e2] px-2.5 py-0.5 text-xs font-bold text-[#b91c1c]">
+                <span className="size-1.5 animate-pulse rounded-full bg-[#dc2626]" aria-hidden />
+                LIVE
+              </span>
+            )}
+            <span>{[lesson.subject, lesson.chapter !== lesson.title && lesson.chapter, lesson.kind === 'live' && lesson.startsAt ? liveWhen(lesson.startsAt) : minutes(lesson.durationMinutes)].filter(Boolean).join(' · ')}</span>
+          </div>
+          {lesson.description && <p className="-mt-3 mb-4 text-sm text-muted">{lesson.description}</p>}
           {query.isPending ? <Skeleton className="aspect-video w-full rounded-2xl" />
             : query.isError ? (
               <div className="grid aspect-video w-full place-items-center rounded-2xl bg-slate-100 p-6 text-center">
@@ -66,7 +159,7 @@ export function ClassPlayer({ slug, courseTitle, lesson, onClose }: { slug: stri
                   <Lock className="mx-auto size-9 text-slate-400" aria-hidden />
                   <p className="mt-3 text-lg font-semibold text-navy">{messageOf(query.error)}</p>
                   <div className="mt-5 flex flex-wrap justify-center gap-3">
-                    {status === 401 && <Link to="/login" state={{ from: pathname }} className="btn btn-primary !rounded-xl" onClick={onClose}><LogIn className="size-[18px]" aria-hidden />Log in</Link>}
+                    {status === 401 && <Link to="/student/login" state={{ from: pathname }} className="btn btn-primary !rounded-xl" onClick={onClose}><LogIn className="size-[18px]" aria-hidden />Log in</Link>}
                     {(status === 401 || code === 'NOT_ENROLLED') && (
                       <button type="button" className="btn btn-outline !rounded-xl" onClick={() => { onClose(); enquire({ type: 'enrol', course: courseTitle }); }}>Enrol in this course</button>
                     )}
@@ -74,11 +167,42 @@ export function ClassPlayer({ slug, courseTitle, lesson, onClose }: { slug: stri
                 </div>
               </div>
             ) : data?.type === 'iframe' ? (
-              <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
-                <iframe src={data.src} title={data.title} className="size-full" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+              <div className="space-y-2.5">
+                <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
+                  <iframe src={data.src} title={data.title} className="size-full" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+                </div>
+                {youtubeEmbedId && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-mist px-3.5 py-2 text-xs text-muted">
+                    <span>Video restricted from embedding or not playing?</span>
+                    <a
+                      href={`https://www.youtube.com/watch?v=${youtubeEmbedId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-royal hover:underline"
+                    >
+                      Watch directly on YouTube <ExternalLink className="size-3.5" aria-hidden />
+                    </a>
+                  </div>
+                )}
               </div>
             ) : data?.type === 'video' ? (
-              <video src={data.src} controls controlsList="nodownload" playsInline onEnded={() => canMark && markDone()} className="aspect-video w-full rounded-2xl bg-black" />
+              <video
+                ref={videoRef}
+                src={data.src}
+                controls
+                controlsList="nodownload"
+                playsInline
+                onLoadedMetadata={() => {
+                  const pos = data.positionSeconds ?? lesson.myProgress?.positionSeconds ?? 0;
+                  if (!resumedRef.current && pos > 3 && videoRef.current && videoRef.current.duration > pos + 5) {
+                    videoRef.current.currentTime = pos;
+                  }
+                  resumedRef.current = true;
+                }}
+                onTimeUpdate={persistProgress}
+                onEnded={() => canMark && markDone()}
+                className="aspect-video w-full rounded-2xl bg-black"
+              />
             ) : data && (
               <div className="rounded-2xl bg-mist p-7 text-center">
                 <Video className="mx-auto size-10 text-royal" strokeWidth={1.5} aria-hidden />
@@ -87,6 +211,9 @@ export function ClassPlayer({ slug, courseTitle, lesson, onClose }: { slug: stri
                 <a href={data.src} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-5 !rounded-xl">{lesson.kind === 'live' ? 'Join class' : 'Open lecture'}<ExternalLink className="size-4" aria-hidden /></a>
               </div>
             )}
+          {lesson.kind === 'live' && data && user && (
+            <LiveChatPanel slug={slug} lessonId={lesson.id} />
+          )}
           {canMark && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist px-4 py-3">
               <p className="text-[0.9375rem] text-muted">{done ? 'This lecture counts towards your course progress.' : 'Finished watching? Mark it done to track your progress.'}</p>

@@ -1,9 +1,21 @@
 import { Schema, model, type HydratedDocument, type Model, type Types } from 'mongoose';
-import { ROLES, type Role } from '@udvexa/shared';
+import { PERMISSIONS, resolvePermissions, ROLES, type Permission, type Role } from '../../shared';
 
 export interface UserFields {
   name: string; email: string; mobile: string; passwordHash: string; role: Role; currentClass: string;
-  isActive: boolean; lastLoginAt: Date | null; courses: Types.ObjectId[]; rollNumber?: string; weeklyGoal?: number; resetTokenHash?: string; resetExpiresAt?: Date;
+  isActive: boolean; lastLoginAt: Date | null; courses: Types.ObjectId[]; rollNumber?: string; weeklyGoal?: number;
+  resetTokenHash?: string; resetExpiresAt?: Date;
+  permissions: Permission[];
+  batches: Types.ObjectId[];
+  assignedCourses: Types.ObjectId[];
+  avatar: string;
+  qualification: string;
+  experience: string;
+  specialization: string;
+  subjects: string[];
+  archivedAt: Date | null;
+  failedLoginAttempts: number;
+  lockUntil: Date | null;
 }
 export type UserDoc = HydratedDocument<UserFields>;
 
@@ -14,11 +26,22 @@ const schema = new Schema({
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: ROLES, default: 'student', index: true },
   currentClass: { type: String, default: '' },
-  isActive: { type: Boolean, default: true },
+  isActive: { type: Boolean, default: true, index: true },
   courses: { type: [{ type: Schema.Types.ObjectId, ref: 'Course' }], default: [] },
+  batches: { type: [{ type: Schema.Types.ObjectId, ref: 'Batch' }], default: [] },
+  assignedCourses: { type: [{ type: Schema.Types.ObjectId, ref: 'Course' }], default: [] },
+  permissions: { type: [{ type: String, enum: PERMISSIONS }], default: [] },
   rollNumber: { type: String, unique: true, sparse: true },
   weeklyGoal: { type: Number, default: 5 },
+  avatar: { type: String, default: '' },
+  qualification: { type: String, default: '' },
+  experience: { type: String, default: '' },
+  specialization: { type: String, default: '' },
+  subjects: { type: [String], default: [] },
+  archivedAt: { type: Date, default: null, index: true },
   lastLoginAt: { type: Date, default: null },
+  failedLoginAttempts: { type: Number, default: 0, select: false },
+  lockUntil: { type: Date, default: null, select: false },
   resetTokenHash: { type: String, select: false },
   resetExpiresAt: { type: Date, select: false },
 }, {
@@ -27,7 +50,8 @@ const schema = new Schema({
     // Last line of defence: credentials can never be serialised into a response.
     transform: (_doc: unknown, ret: any) => {
       ret.id = String(ret._id);
-      for (const key of ['_id', '__v', 'passwordHash', 'resetTokenHash', 'resetExpiresAt']) delete ret[key];
+      if (ret.role) ret.effectivePermissions = resolvePermissions(ret.role, ret.permissions);
+      for (const key of ['_id', '__v', 'passwordHash', 'resetTokenHash', 'resetExpiresAt', 'failedLoginAttempts', 'lockUntil']) delete ret[key];
       return ret;
     },
   },

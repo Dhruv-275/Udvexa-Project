@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { USAT_GOALS, usatSchema, type Usat } from '@udvexa/shared';
+import { USAT_GOALS, usatSchema, type Usat } from '@/shared';
 import { send } from '@/api/client';
 import { FormError } from '@/components/ui/Fields';
 import { Loaded, Skeleton } from '@/components/ui/States';

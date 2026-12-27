@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCheck, Download, ExternalLink, Mail, MessageCircle, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { FormSubmission, FormSummary } from '@udvexa/shared';
+import type { FormSubmission, FormSummary } from '@/shared';
 import { get, getPage, messageOf, send } from '@/api/client';
 import { Modal } from '@/components/ui/Modal';
 import { Loaded, Notice, Skeleton } from '@/components/ui/States';

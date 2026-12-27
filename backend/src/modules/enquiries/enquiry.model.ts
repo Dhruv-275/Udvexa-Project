@@ -1,5 +1,5 @@
 import { Schema, model, type Model } from 'mongoose';
-import { CURRENT_CLASSES, ENQUIRY_STATUSES, ENQUIRY_TYPES, LEARNING_MODES } from '@udvexa/shared';
+import { CURRENT_CLASSES, ENQUIRY_STATUSES, ENQUIRY_TYPES, LEARNING_MODES } from '../../shared';
 import { baseOptions } from '../../utils/model';
 
 const schema = new Schema({

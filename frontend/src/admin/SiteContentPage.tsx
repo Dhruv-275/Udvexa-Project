@@ -2,7 +2,7 @@ import { useFieldArray, useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
-import { siteContentSchema, type SiteContent } from '@udvexa/shared';
+import { siteContentSchema, type SiteContent } from '@/shared';
 import { send } from '@/api/client';
 import { FormError, TextField } from '@/components/ui/Fields';
 import { Loaded, Skeleton } from '@/components/ui/States';

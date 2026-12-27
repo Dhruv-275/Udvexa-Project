@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { CircleCheck, PhoneCall } from 'lucide-react';
-import { CALLBACK_INTERESTS, CALLBACK_TIMES, callbackSchema } from '@udvexa/shared';
+import { CALLBACK_INTERESTS, CALLBACK_TIMES, callbackSchema } from '@/shared';
 import { send } from '@/api/client';
 import { showServerErrors } from '@/utils/forms';
 import { FormError, SelectField, TextField } from '../ui/Fields';

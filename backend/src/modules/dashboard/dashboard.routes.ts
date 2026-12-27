@@ -1,10 +1,11 @@
 import { Router } from 'express';
-import { weeklyGoalSchema, type BadgeTier, type DashBadge, type DashLeader, type DashScheduleItem, type DashTest, type StudentDashboard } from '@udvexa/shared';
-import { requireAuth } from '../../middleware/auth';
+import { weeklyGoalSchema, type BadgeTier, type DashBadge, type DashLeader, type DashScheduleItem, type DashTest, type StudentDashboard } from '../../shared';
+import { requireAuth, requireStudent } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import { ok } from '../../utils/http';
 import { Course } from '../catalogue/catalogue.models';
-import { istDay, Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes';
+import { Enrollment } from '../enrollments/enrollment.model';
+import { isQuestionCorrect, istDay, Lesson, LessonProgress, TestAttempt, testTotalMarks } from '../lessons/lesson.routes';
 import { nextRollNumber, User } from '../users/user.model';
 
 /**
@@ -44,12 +45,12 @@ const leaders = (list: Awaited<ReturnType<typeof standings>>, me: string, take: 
   return mine && !top.includes(mine) ? [...top, mine] : top;
 };
 
-dashboardRoutes.put('/goal', requireAuth, validate(weeklyGoalSchema), async (req, res) => {
+dashboardRoutes.put('/goal', requireAuth, requireStudent, validate(weeklyGoalSchema), async (req, res) => {
   await User.updateOne({ _id: req.user!._id }, { weeklyGoal: req.body.goal });
   ok(res, { target: req.body.goal }, 'Weekly goal saved.');
 });
 
-dashboardRoutes.get('/dashboard', requireAuth, async (req, res) => {
+dashboardRoutes.get('/dashboard', requireAuth, requireStudent, async (req, res) => {
   const me = req.user!;
   const now = Date.now();
   if (me.role === 'student' && !me.rollNumber) {
@@ -59,7 +60,13 @@ dashboardRoutes.get('/dashboard', requireAuth, async (req, res) => {
   const myId = String(me._id);
 
   /* ---- Courses, their classes, and what this student did ---- */
-  const courses = await Course.find({ _id: { $in: me.courses ?? [] }, isPublished: true }).select('title slug category').populate({ path: 'category', select: 'name slug' });
+  const activeEnrolls = await Enrollment.find({ student: me._id, status: { $in: ['active', 'completed'] } }).select('course');
+  const revokedOrExpired = new Set((await Enrollment.find({ student: me._id, status: { $in: ['revoked', 'expired'] } }).select('course')).map((e) => String(e.course)));
+  const activeCourseIds = new Set<string>(activeEnrolls.map((e) => String(e.course)));
+  for (const c of me.courses ?? []) {
+    if (!revokedOrExpired.has(String(c))) activeCourseIds.add(String(c));
+  }
+  const courses = await Course.find({ _id: { $in: [...activeCourseIds] }, isPublished: true, status: { $nin: ['draft', 'archived'] } }).select('title slug category').populate({ path: 'category', select: 'name slug' });
   const courseIds = courses.map((c) => c._id);
   const lessons = await Lesson.find({ course: { $in: courseIds }, isPublished: true }).select('course kind title subject chapter teacher startsAt durationMinutes videoUrl recordingUrl isFree questions marksCorrect');
   const progress = await LessonProgress.find({ user: me._id });
@@ -76,17 +83,24 @@ dashboardRoutes.get('/dashboard', requireAuth, async (req, res) => {
   const attendedCount = held.filter((l) => progressOf(l._id)?.attendedLive).length;
 
   /* ---- Tests, each compared with everyone who took it ---- */
-  const testLessons = await Lesson.find({ _id: { $in: attempts.map((a) => a.lesson) } }).select('title subject chapter course questions marksCorrect durationMinutes')
+  const testLessons = await Lesson.find({ _id: { $in: attempts.map((a) => a.lesson) } }).select('title subject chapter course questions marksCorrect durationMinutes resultPublished')
     .populate({ path: 'course', select: 'title slug category', populate: { path: 'category', select: 'name slug' } });
   const allScores = await TestAttempt.aggregate([{ $match: { lesson: { $in: testLessons.map((t) => t._id) }, submittedAt: { $ne: null } } }, { $group: { _id: '$lesson', scores: { $push: '$score' } } }]);
   const subjects = new Map<string, { correct: number; attempted: number }>();
   const chapters = new Map<string, { subject: string; chapter: string; correct: number; attempted: number }>();
   const taken: DashTest[] = attempts.flatMap((a) => {
     const t = testLessons.find((x) => String(x._id) === String(a.lesson));
-    if (!t) return [];
-    const total = t.questions.length * t.marksCorrect;
+    if (!t || t.resultPublished === false) return [];
+    const sourceQs = a.questionSnapshot?.length ? a.questionSnapshot : t.questions;
+    const mc = a.marksCorrectSnapshot ?? t.marksCorrect;
+    const total = testTotalMarks({ questions: sourceQs, marksCorrect: mc });
     let correct = 0, wrong = 0;
-    t.questions.forEach((q: any, i: number) => { const ans = a.answers[i]; if (ans === null || ans === undefined) return; if (ans === q.answer) correct++; else wrong++; });
+    sourceQs.forEach((q: any, i: number) => {
+      const ans = a.answers[i];
+      if (ans === null || ans === undefined || (Array.isArray(ans) && ans.length === 0)) return;
+      if (isQuestionCorrect(q, ans)) correct++;
+      else wrong++;
+    });
     const subject = t.subject || 'General';
     const s = subjects.get(subject) ?? { correct: 0, attempted: 0 };
     subjects.set(subject, { correct: s.correct + correct, attempted: s.attempted + correct + wrong });
@@ -98,8 +112,8 @@ dashboardRoutes.get('/dashboard', requireAuth, async (req, res) => {
     const scores: number[] = allScores.find((x) => String(x._id) === String(t._id))?.scores ?? [a.score];
     return [{
       id: String(t._id), title: t.title, subject: t.subject, chapter: t.chapter, course: courseRef(t.course), date: a.submittedAt.toISOString(), score: a.score, total,
-      percent: total ? round1((a.score / total) * 100) : 0, rank: rankIn(scores, a.score), of: scores.length, correct, wrong, skipped: t.questions.length - correct - wrong,
-      questions: t.questions.length, average: round1(scores.reduce((n, x) => n + x, 0) / scores.length), topper: Math.max(...scores),
+      percent: total ? round1((a.score / total) * 100) : 0, rank: rankIn(scores, a.score), of: scores.length, correct, wrong, skipped: sourceQs.length - correct - wrong,
+      questions: sourceQs.length, average: round1(scores.reduce((n, x) => n + x, 0) / scores.length), topper: Math.max(...scores),
       percentile: percentileOf(scores, a.score), minutes: Math.max(1, Math.min(t.durationMinutes, Math.round((a.submittedAt.getTime() - a.startedAt.getTime()) / 60_000))), limit: t.durationMinutes,
     }];
   });

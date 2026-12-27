@@ -44,8 +44,12 @@ before(async () => {
   await seedDatabase();
   server = createApp().listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1`;
-  const login = await call('POST', '/auth/login', { body: { identifier: 'admin@example.test', password: 'test-admin-password-1' } });
+  const login = await call('POST', '/admin/auth/login', { body: { email: 'admin@example.test', password: 'test-admin-password-1' } });
   adminToken = login.json.data.accessToken;
+  const staffBlockedOnStudentLogin = await call('POST', '/auth/login', { body: { identifier: 'admin@example.test', password: 'test-admin-password-1' } });
+  assert.equal(staffBlockedOnStudentLogin.status, 403);
+  const staffBlockedOnPortalLogin = await call('POST', '/student/auth/login', { body: { identifier: 'admin@example.test', password: 'test-admin-password-1' } });
+  assert.equal(staffBlockedOnPortalLogin.status, 403);
 });
 after(async () => {
   await mongoose.connection.dropDatabase();
@@ -109,7 +113,8 @@ test('admin routes refuse visitors and students', async () => {
 test('faculty can manage blog posts but nothing else', async () => {
   const body = { name: 'Test Faculty', email: 'faculty@example.test', mobile: '9876500000', password: 'password1', role: 'faculty' };
   assert.equal((await call('POST', '/admin/users', { token: adminToken, body })).status, 201);
-  const token = (await call('POST', '/auth/login', { body: { identifier: body.email, password: 'password1' } })).json.data.accessToken;
+  assert.equal((await call('POST', '/student/auth/login', { body: { identifier: body.email, password: 'password1' } })).status, 403);
+  const token = (await call('POST', '/admin/auth/login', { body: { email: body.email, password: 'password1' } })).json.data.accessToken;
   assert.equal((await call('GET', '/admin/blogs', { token })).status, 200);
   assert.equal((await call('GET', '/admin/users', { token })).status, 403);
   assert.equal((await call('GET', '/admin/enquiries', { token })).status, 403);

@@ -1,5 +1,5 @@
 import { Facebook, Instagram, Youtube } from 'lucide-react';
-import type { SiteContent } from '@udvexa/shared';
+import type { SiteContent } from '@/shared';
 
 const XIcon = () => <svg viewBox="0 0 24 24" className="size-[1.05rem]" fill="currentColor" aria-hidden><path d="M18.2 2h3.4l-7.400 8.500L23 22h-6.800l-5.300-7-6.100 7H1.300l8-9.100L1 2h7l4.800 6.400L18.200 2Zm-1.200 18h1.900L7.100 3.900h-2L17 20Z" /></svg>;
 

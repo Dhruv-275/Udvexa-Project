@@ -8,18 +8,29 @@ import { env } from './config/env';
 import { openapi } from './docs/openapi';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import { apiLimiter } from './middleware/rateLimit';
+import { buildBlogSitemapXml } from './modules/blogs/blog.service';
 import { v1 } from './routes/v1';
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
-  app.use(helmet());
-  app.use(cors({ origin: env.WEB_ORIGINS, credentials: true }));
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.use(cors({
+    origin: env.WEB_ORIGINS,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Client'],
+  }));
   app.use(compression());
-  app.use(express.json({ limit: '300kb' }));
+  app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
+  app.get('/sitemap.xml', async (_req, res) => {
+    const xml = await buildBlogSitemapXml();
+    res.set({ 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+    res.send(xml);
+  });
   app.get('/api/openapi.json', (_req, res) => { res.json(openapi); });
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi as any, { customSiteTitle: 'Udvexa API' }));
   app.use('/api/v1', apiLimiter, v1);

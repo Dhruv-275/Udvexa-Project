@@ -1,7 +1,18 @@
 import { useEffect } from 'react';
 import routes from './routes.json';
 
-interface Seo { title?: string; description?: string; image?: string; type?: string; noindex?: boolean; jsonLd?: object }
+interface Seo {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: string;
+  canonical?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  twitterCard?: 'summary' | 'summary_large_image';
+  noindex?: boolean;
+  jsonLd?: object | object[];
+}
 
 function meta(attr: 'name' | 'property', key: string, value: string | undefined) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -21,14 +32,25 @@ export function useSeo(page: keyof typeof routes | Seo) {
   useEffect(() => {
     const s: Seo = JSON.parse(key);
     if (!s.title) return;
+    const canonicalUrl = s.canonical
+      ? (s.canonical.startsWith('/') ? `${location.origin}${s.canonical}` : s.canonical)
+      : location.origin + location.pathname;
+    const ogTitle = s.ogTitle || s.title;
+    const ogDescription = s.ogDescription || s.description;
+    const ogImage = s.image || `${location.origin}/og.png`;
+
     document.title = s.title;
     meta('name', 'description', s.description);
-    meta('property', 'og:title', s.title);
-    meta('property', 'og:description', s.description);
+    meta('property', 'og:title', ogTitle);
+    meta('property', 'og:description', ogDescription);
     meta('property', 'og:type', s.type ?? 'website');
-    meta('property', 'og:url', location.origin + location.pathname);
-    meta('property', 'og:image', s.image || `${location.origin}/og.png`);
-    meta('name', 'robots', s.noindex ? 'noindex' : undefined);
+    meta('property', 'og:url', canonicalUrl);
+    meta('property', 'og:image', ogImage);
+    meta('name', 'twitter:card', s.twitterCard ?? 'summary_large_image');
+    meta('name', 'twitter:title', ogTitle);
+    meta('name', 'twitter:description', ogDescription);
+    meta('name', 'twitter:image', ogImage);
+    meta('name', 'robots', s.noindex ? 'noindex, nofollow' : undefined);
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -36,12 +58,15 @@ export function useSeo(page: keyof typeof routes | Seo) {
       canonical.rel = 'canonical';
       document.head.append(canonical);
     }
-    canonical.href = location.origin + location.pathname;
+    canonical.href = canonicalUrl;
 
     if (!s.jsonLd) return;
+    const payload = Array.isArray(s.jsonLd)
+      ? { '@context': 'https://schema.org', '@graph': s.jsonLd }
+      : { '@context': 'https://schema.org', ...s.jsonLd };
     const script = document.createElement('script');
     script.type = 'application/ld+json';
-    script.textContent = JSON.stringify({ '@context': 'https://schema.org', ...s.jsonLd });
+    script.textContent = JSON.stringify(payload);
     document.head.append(script);
     return () => script.remove();
   }, [key]);

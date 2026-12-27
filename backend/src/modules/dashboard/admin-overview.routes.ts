@@ -1,15 +1,22 @@
 import { Router } from 'express';
-import type { AdminOverview, AdminStudentRef } from '@udvexa/shared';
+import type { AdminOverview, AdminStudentRef } from '../../shared';
+import { requirePermission } from '../../middleware/auth';
 import { ok } from '../../utils/http';
+import { queryString } from '../../utils/text';
+import { AuditLog } from '../audit/audit.model';
+import { Batch } from '../batches/batch.model';
 import { Course } from '../catalogue/catalogue.models';
 import { Blog, Faculty } from '../content/content.models';
 import { Enquiry } from '../enquiries/enquiry.model';
 import { istDay, Lesson, LessonProgress, TestAttempt } from '../lessons/lesson.routes';
+import { PaymentOrder } from '../payments/payment.model';
+import { ScholarshipApplication } from '../scholarships/scholarship.routes';
+import { SupportTicket } from '../support/support.routes';
 import { User } from '../users/user.model';
 
 /**
- * The admin dashboard: students, activity, classes, tests and enquiries, all counted from the database.
- * Mounted under /admin, which only admins can reach.
+ * The admin dashboard: students, activity, classes, tests, batches, revenue and enquiries,
+ * all counted from the database.
  */
 export const adminOverviewRoutes = Router();
 
@@ -18,30 +25,67 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : null);
 const mean = (list: number[]) => (list.length ? round1(list.reduce((n, x) => n + x, 0) / list.length) : null);
 
-adminOverviewRoutes.get('/', async (_req, res) => {
+adminOverviewRoutes.get('/', requirePermission('dashboard.view'), async (req, res) => {
   const now = Date.now();
-  const since30 = new Date(now - 30 * DAY), since7 = new Date(now - 7 * DAY);
+  const rangeParam = queryString(req.query.range);
+  const daysWindow = rangeParam === '7d' ? 7 : rangeParam === '90d' ? 90 : 30;
+  const sinceWindow = new Date(now - daysWindow * DAY);
+  const since30 = new Date(now - 30 * DAY);
+  const since7 = new Date(now - 7 * DAY);
 
-  const [students, courses, facultyCount, posts, newEnquiries, enquiries30, byStatus, byCourse, recentEnquiries] = await Promise.all([
-    User.find({ role: 'student', isActive: true }).select('name rollNumber currentClass courses createdAt'),
-    Course.find({ isPublished: true }).select('title slug'),
+  const [
+    allStudents,
+    courses,
+    allCoursesCount,
+    batches,
+    teachersCount,
+    facultyCount,
+    posts,
+    newEnquiries,
+    enquiries30,
+    byStatus,
+    byCourse,
+    recentEnquiries,
+    recordedCount,
+    upcomingLiveDocs,
+    recentAudit,
+    openTicketsCount,
+    pendingScholarshipsCount,
+    paidPayments,
+  ] = await Promise.all([
+    User.find({ role: 'student', archivedAt: null }).select('name rollNumber email currentClass courses createdAt isActive').sort({ createdAt: -1 }),
+    Course.find({ isPublished: true }).select('title slug isPopular'),
+    Course.countDocuments({ status: { $ne: 'archived' } }),
+    Batch.find({ status: 'active' }).select('name course students capacity'),
+    User.countDocuments({ role: { $in: ['teacher', 'faculty'] }, isActive: true, archivedAt: null }),
     Faculty.countDocuments({ isPublished: true }),
     Blog.countDocuments({ isPublished: true }),
     Enquiry.countDocuments({ status: 'new' }),
-    Enquiry.find({ createdAt: { $gte: since30 } }).select('status createdAt'),
+    Enquiry.find({ createdAt: { $gte: sinceWindow } }).select('status createdAt'),
     Enquiry.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
     Enquiry.aggregate([{ $group: { _id: '$interestedCourse', count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } }, { $limit: 6 }]),
     Enquiry.find().sort({ createdAt: -1 }).limit(6),
+    Lesson.countDocuments({ kind: 'recorded', isPublished: true }),
+    Lesson.find({ kind: 'live', status: { $ne: 'cancelled' }, isPublished: true, startsAt: { $gte: new Date(now) } })
+      .populate({ path: 'course', select: 'title' })
+      .sort({ startsAt: 1 })
+      .limit(6),
+    AuditLog.find().sort({ createdAt: -1 }).limit(8),
+    SupportTicket.countDocuments({ status: { $in: ['open', 'in_progress'] } }),
+    ScholarshipApplication.countDocuments({ status: { $in: ['submitted', 'under_review'] } }),
+    PaymentOrder.find({ status: 'paid' }).select('amount paidAt createdAt course'),
   ]);
+
+  const students = allStudents.filter((s) => s.isActive);
   const ref = (u: any): AdminStudentRef => ({ id: String(u._id), name: u.name, rollNumber: u.rollNumber ?? '', className: u.currentClass ?? '' });
   const studentOf = new Map(students.map((s) => [String(s._id), s]));
   const enrolledIn = (courseId: unknown) => students.filter((s) => (s.courses ?? []).some((c: unknown) => String(c) === String(courseId)));
 
   const lessons = await Lesson.find({ course: { $in: courses.map((c) => c._id) }, isPublished: true, kind: { $in: ['live', 'test'] }, startsAt: { $ne: null } })
-    .select('course kind title teacher startsAt durationMinutes questions marksCorrect');
+    .select('course kind title teacher startsAt durationMinutes questions marksCorrect status');
   const endsAt = (l: any) => l.startsAt.getTime() + (l.durationMinutes + 30) * 60_000;
   const attempts = await TestAttempt.find({ submittedAt: { $ne: null } }).select('lesson user score submittedAt');
-  const progress = await LessonProgress.find({ $or: [{ lastPlayedAt: { $gte: since30 } }, { completedAt: { $gte: since30 } }, { attendedLive: true }] }).select('user lesson attendedLive completedAt lastPlayedAt days');
+  const progress = await LessonProgress.find({ $or: [{ lastPlayedAt: { $gte: sinceWindow } }, { completedAt: { $gte: sinceWindow } }, { attendedLive: true }] }).select('user lesson attendedLive completedAt lastPlayedAt days');
   const studentAttempts = attempts.filter((a) => studentOf.has(String(a.user)));
   const studentProgress = progress.filter((p) => studentOf.has(String(p.user)));
 
@@ -60,7 +104,6 @@ adminOverviewRoutes.get('/', async (_req, res) => {
   const held = lessons.filter((l) => l.kind === 'live' && endsAt(l) < now);
   const held30 = held.filter((l) => l.startsAt >= since30);
   const attendedSet = new Set(studentProgress.filter((p) => p.attendedLive).map((p) => `${p.user}/${p.lesson}`));
-  // A class counts for a student who was enrolled in its course and had joined by then.
   const expected = (l: any) => enrolledIn(l.course).filter((s) => (s.get('createdAt')?.getTime() ?? 0) <= l.startsAt.getTime() + DAY);
   const attendanceOf = (list: any[]) => {
     let due = 0, came = 0;
@@ -68,14 +111,19 @@ adminOverviewRoutes.get('/', async (_req, res) => {
     return pct(came, due);
   };
 
-  /* ---- 30 days of activity, India time ---- */
-  const dayKeys = Array.from({ length: 30 }, (_, i) => istDay(new Date(now - (29 - i) * DAY)));
+  /* ---- Windowed daily series, India time ---- */
+  const dayKeys = Array.from({ length: daysWindow }, (_, i) => istDay(new Date(now - (daysWindow - 1 - i) * DAY)));
   const activeByDay = new Map<string, Set<string>>(dayKeys.map((d) => [d, new Set()]));
   for (const p of studentProgress) for (const d of p.days as string[]) activeByDay.get(d)?.add(String(p.user));
   for (const a of studentAttempts) activeByDay.get(istDay(a.submittedAt))?.add(String(a.user));
   const countBy = (dates: Date[]) => { const m = new Map<string, number>(); for (const d of dates) { const k = istDay(d); m.set(k, (m.get(k) ?? 0) + 1); } return m; };
   const enquiriesByDay = countBy(enquiries30.map((e) => e.get('createdAt')));
-  const signupsByDay = countBy(students.map((s) => s.get('createdAt')).filter((d) => d >= since30));
+  const signupsByDay = countBy(students.map((s) => s.get('createdAt')).filter((d) => d >= sinceWindow));
+  const revenueByDay = new Map<string, number>();
+  for (const p of paidPayments) {
+    const dt = p.paidAt ?? p.get('createdAt');
+    if (dt >= sinceWindow) revenueByDay.set(istDay(dt), (revenueByDay.get(istDay(dt)) ?? 0) + p.amount);
+  }
 
   /* ---- Today's classes and tests ---- */
   const today = istDay(new Date(now));
@@ -97,13 +145,11 @@ adminOverviewRoutes.get('/', async (_req, res) => {
     };
   });
 
-  /* ---- Top students by total test score ---- */
   const points = new Map<string, { points: number; tests: number }>();
   for (const a of studentAttempts) { const p = points.get(String(a.user)) ?? { points: 0, tests: 0 }; points.set(String(a.user), { points: p.points + a.score, tests: p.tests + 1 }); }
   const topStudents = [...points].sort((a, b) => b[1].points - a[1].points || b[1].tests - a[1].tests).slice(0, 8)
     .map(([id, p]) => ({ ...ref(studentOf.get(id)), ...p, average: mean(scoresBy.get(id) ?? []) ?? 0 }));
 
-  /* ---- Enrolled students who may need a call ---- */
   const attention: AdminOverview['attention'] = [];
   for (const s of students.filter((x) => (x.courses ?? []).length)) {
     const id = String(s._id);
@@ -117,7 +163,6 @@ adminOverviewRoutes.get('/', async (_req, res) => {
   }
   attention.sort((a, b) => (a.lastActive ?? '').localeCompare(b.lastActive ?? ''));
 
-  /* ---- Per course ---- */
   const courseRows: AdminOverview['courses'] = courses.map((c) => {
     const mine = lessons.filter((l) => String(l.course) === String(c._id));
     const tests = new Set(mine.filter((l) => l.kind === 'test').map((l) => String(l._id)));
@@ -130,7 +175,11 @@ adminOverviewRoutes.get('/', async (_req, res) => {
   }).sort((a, b) => b.enrolled - a.enrolled || a.title.localeCompare(b.title));
 
   const attempts30 = studentAttempts.filter((a) => a.submittedAt >= since30);
-  const data: AdminOverview = {
+  const totalRevenue = paidPayments.reduce((s, p) => s + p.amount, 0);
+  const upcomingTestsCount = lessons.filter((l) => l.kind === 'test' && l.startsAt.getTime() > now).length;
+  const liveTodayCount = todays.filter((t) => t.kind === 'live').length;
+
+  const data: AdminOverview & Record<string, unknown> = {
     kpis: {
       students: students.length, newStudents30d: students.filter((s) => s.get('createdAt') >= since30).length, enrolled: students.filter((s) => (s.courses ?? []).length).length,
       active7d: [...lastActive.values()].filter((t) => t >= since7.getTime()).length,
@@ -139,8 +188,55 @@ adminOverviewRoutes.get('/', async (_req, res) => {
       lectures7d: studentProgress.filter((p) => !p.attendedLive && p.completedAt && p.completedAt >= since7).length,
       courses: courses.length, faculty: facultyCount, posts,
     },
-    daily: dayKeys.map((date) => ({ date, activeStudents: activeByDay.get(date)!.size, enquiries: enquiriesByDay.get(date) ?? 0, signups: signupsByDay.get(date) ?? 0 })),
-    today: todays, recentTests, topStudents, attention: attention.slice(0, 8), courses: courseRows,
+    platformKpis: {
+      totalStudents: allStudents.length,
+      activeStudents: students.length,
+      totalCourses: allCoursesCount,
+      activeBatches: batches.length,
+      totalTeachers: teachersCount,
+      liveClassesToday: liveTodayCount,
+      totalRecordedLectures: recordedCount,
+      upcomingTests: upcomingTestsCount,
+      totalRevenue,
+      pendingEnquiries: newEnquiries,
+    },
+    pendingTasks: {
+      newEnquiries,
+      openTickets: openTicketsCount,
+      pendingScholarships: pendingScholarshipsCount,
+      studentsNeedingAttention: attention.length,
+    },
+    recentRegistrations: allStudents.slice(0, 6).map((s) => ({
+      id: String(s._id),
+      name: s.name,
+      email: s.email,
+      rollNumber: s.rollNumber ?? '',
+      currentClass: s.currentClass,
+      coursesCount: s.courses?.length ?? 0,
+      createdAt: s.get('createdAt'),
+    })),
+    upcomingClasses: upcomingLiveDocs.map((l: any) => ({
+      id: String(l._id),
+      title: l.title,
+      course: l.course?.title ?? '',
+      teacher: l.teacher,
+      startsAt: l.startsAt,
+      durationMinutes: l.durationMinutes,
+      status: l.status,
+    })),
+    recentActivities: recentAudit,
+    daily: dayKeys.map((date) => ({
+      date,
+      activeStudents: activeByDay.get(date)!.size,
+      enquiries: enquiriesByDay.get(date) ?? 0,
+      signups: signupsByDay.get(date) ?? 0,
+      revenue: revenueByDay.get(date) ?? 0,
+    })),
+    today: todays,
+    recentTests,
+    topStudents,
+    attention: attention.slice(0, 8),
+    courses: courseRows,
     enquiries: { byStatus: byStatus.map((i) => ({ label: i._id, count: i.count })), byCourse: byCourse.map((i) => ({ label: i._id, count: i.count })), recent: recentEnquiries as any },
   };
   res.set('Cache-Control', 'private, no-store');

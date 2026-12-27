@@ -1,5 +1,5 @@
 import { z, type ZodType } from 'zod';
-import * as s from '@udvexa/shared';
+import * as s from '../shared';
 
 /** Request bodies come from the same schemas that validate them, so the docs cannot drift from the code. */
 const body = (schema: ZodType) => ({

@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { Controller, useFieldArray, type UseFormReturn } from 'react-hook-form';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ApiSuccess, Category, CourseWithCategory } from '@udvexa/shared';
+import type { ApiSuccess, Category, CourseWithCategory } from '@/shared';
 import { getPage, http, messageOf } from '@/api/client';
 import { fileSize } from '@/utils/format';
 import { FieldShell, SelectField, TextAreaField, TextField } from '@/components/ui/Fields';

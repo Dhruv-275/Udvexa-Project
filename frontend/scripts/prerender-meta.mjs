@@ -17,26 +17,44 @@ try {
   const [categories, courses, blogs] = await Promise.all([load('/categories'), load('/courses?limit=100'), load('/blogs?limit=100')]);
   for (const c of categories) pages[`/courses/${c.slug}`] = { title: `${c.name} | Udvexa`, description: c.tagline, image: c.image };
   for (const c of courses) if (c.category) pages[`/courses/${c.category.slug}/${c.slug}`] = { title: `${c.title} | Udvexa`, description: c.summary, image: c.image };
-  for (const b of blogs) pages[`/blog/${b.slug}`] = { title: `${b.title} | Udvexa`, description: b.excerpt, image: b.image };
+  for (const b of blogs) {
+    if (b.noIndex) continue;
+    pages[`/blog/${b.slug}`] = {
+      title: b.metaTitle || `${b.title} | Udvexa`,
+      description: b.metaDescription || b.excerpt,
+      image: b.ogImage || b.image,
+      canonical: b.canonicalUrl || undefined,
+      lastmod: b.updatedAt || b.publishedAt || undefined,
+    };
+  }
 } catch {
   console.warn(`Could not reach the API at ${api}, so course and article pages were left out of the sitemap.`);
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const template = readFileSync(join(root, 'dist/index.html'), 'utf8');
-for (const [path, { title, description, image }] of Object.entries(pages)) {
-  const url = site + path;
+for (const [path, info] of Object.entries(pages)) {
+  const { title, description, image, canonical } = info;
+  const url = canonical ? (canonical.startsWith('/') ? site + canonical : canonical) : site + path;
   const html = template
     .replace(/<title>.*?<\/title>/, () => `<title>${esc(title)}</title>`)
-    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, a) => a + esc(description))
-    .replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + esc(title))
-    .replace(/(<meta property="og:image" content=")[^"]*/, (_, a) => a + esc(image || `${site}/og.png`))
+    .replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, (_, a) => a + esc(description))
+    .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*/, (_, a) => a + esc(title))
+    .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*/, (_, a) => a + esc(image || `${site}/og.png`))
     .replace('</head>', () => `  <meta property="og:url" content="${esc(url)}" />\n    <link rel="canonical" href="${esc(url)}" />\n  </head>`);
   const file = join(root, 'dist', path, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
 }
 
-const listed = Object.keys(pages).filter((p) => !['/login', '/register'].includes(p));
-writeFileSync(join(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `  <url><loc>${esc(site + p)}</loc></url>`).join('\n')}\n</urlset>\n`);
+const listed = Object.entries(pages).filter(([p]) => !['/login', '/register', '/student/login', '/student/register', '/admin/login'].includes(p));
+writeFileSync(
+  join(root, 'dist/sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed
+    .map(([p, info]) => {
+      const mod = info.lastmod ? `<lastmod>${new Date(info.lastmod).toISOString()}</lastmod>` : '';
+      return `  <url><loc>${esc(site + p)}</loc>${mod}</url>`;
+    })
+    .join('\n')}\n</urlset>\n`,
+);
 console.log(`Wrote ${Object.keys(pages).length} pages and a sitemap of ${listed.length}.`);

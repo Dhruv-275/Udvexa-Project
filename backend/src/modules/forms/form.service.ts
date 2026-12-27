@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import { FORM_LIMITS, type FormField } from '@udvexa/shared';
+import { FORM_LIMITS, type FormField } from '../../shared';
 import { Enquiry } from '../enquiries/enquiry.model';
 import { FormSubmission } from './form.model';
 

@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.vercel/
 .env
 .env.*
 !.env.example
@@ -14,6 +15,7 @@ DEMO-LOGINS.txt
 # Local MongoDB data
 .mongo/
 .data/
+.uploads/
 
 # Preview link tool (downloaded from Cloudflare) and the current link
 .tools/

@@ -2,5 +2,6 @@ User-agent: *
 Disallow: /admin
 Disallow: /account
 Disallow: /reset-password
+Disallow: /blog/preview
 
 Sitemap: https://www.udvexa.com/sitemap.xml

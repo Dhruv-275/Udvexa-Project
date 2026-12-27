@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router-dom';
 import type { z } from 'zod';
-import { CURRENT_CLASSES, changePasswordSchema, updateProfileSchema } from '@udvexa/shared';
+import { CURRENT_CLASSES, changePasswordSchema, updateProfileSchema } from '@/shared';
 import { messageOf } from '@/api/client';
 import { FormError, SelectField, TextField } from '@/components/ui/Fields';
 import { Loaded, Notice, Skeleton } from '@/components/ui/States';

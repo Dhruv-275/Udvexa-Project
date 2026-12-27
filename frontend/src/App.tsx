@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { PublicLayout } from './layouts/PublicLayout';
 import { RequireAuth } from './components/RequireAuth';
@@ -22,6 +22,7 @@ const CategoryPage = page(() => import('./pages/CoursePages'), 'CategoryPage');
 const CoursePage = page(() => import('./pages/CoursePage'), 'CoursePage');
 const BlogPage = page(() => import('./pages/BlogPages'), 'BlogPage');
 const ArticlePage = page(() => import('./pages/BlogPages'), 'ArticlePage');
+const BlogPreviewPage = page(() => import('./pages/BlogPages'), 'BlogPreviewPage');
 const LoginPage = page(() => import('./pages/AuthPages'), 'LoginPage');
 const RegisterPage = page(() => import('./pages/AuthPages'), 'RegisterPage');
 const ForgotPasswordPage = page(() => import('./pages/AuthPages'), 'ForgotPasswordPage');
@@ -58,6 +59,7 @@ export function App() {
             <Route path="faculty" element={<FacultyPage />} />
             <Route path="contact" element={<ContactPage />} />
             <Route path="blog" element={<BlogPage />} />
+            <Route path="blog/preview/:token" element={<BlogPreviewPage />} />
             <Route path="blog/:slug" element={<ArticlePage />} />
             <Route path="privacy-policy" element={<PrivacyPage />} />
             <Route path="terms" element={<TermsPage />} />
@@ -65,11 +67,16 @@ export function App() {
             <Route path="register" element={<RegisterPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="reset-password" element={<ResetPasswordPage />} />
+            <Route path="student/login" element={<LoginPage />} />
+            <Route path="student/register" element={<RegisterPage />} />
+            <Route path="student/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="student/reset-password" element={<ResetPasswordPage />} />
             <Route path="account" element={<RequireAuth><AccountPage /></RequireAuth>} />
-            <Route path="dashboard/*" element={<RequireAuth roles={['student']}><DashboardPage /></RequireAuth>} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
-          <Route path="admin/*" element={<RequireAuth roles={['admin', 'faculty']}><AdminApp /></RequireAuth>} />
+          <Route path="student/*" element={<RequireAuth roles={['student']}><DashboardPage /></RequireAuth>} />
+          <Route path="dashboard/*" element={<RequireAuth roles={['student']}><DashboardPage /></RequireAuth>} />
+          <Route path="admin/*" element={<AdminApp />} />
         </Routes>
       </Suspense>
     </>

@@ -1,5 +1,5 @@
 import { BookOpenCheck, CalendarRange, ChartNoAxesColumnIncreasing, ClipboardCheck, Compass, Files, GraduationCap, Lightbulb, MessagesSquare, PencilRuler, UserRoundCheck } from 'lucide-react';
-import type { SiteContent } from '@udvexa/shared';
+import type { SiteContent } from '@/shared';
 import { useEnquiry } from '@/context/EnquiryContext';
 import { images } from '@/config/images';
 import { DrawAcross } from '../motion';

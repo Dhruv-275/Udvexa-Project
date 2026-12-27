@@ -3,17 +3,15 @@
   "folders": [
     { "name": "Frontend (website and dashboards)", "path": "frontend" },
     { "name": "Backend (API and database)", "path": "backend" },
-    { "name": "Shared (types and validation)", "path": "shared" },
-    { "name": "Project root (settings, scripts, docs)", "path": "." }
+    { "name": "Project root (docs and workspace settings)", "path": "." }
   ],
   "settings": {
-    // The root folder would otherwise repeat frontend, backend and shared.
+    // The root folder would otherwise repeat frontend and backend.
     "files.exclude": {
       "**/node_modules": true,
       "**/dist": true,
       "frontend": true,
       "backend": true,
-      "shared": true,
       ".playwright-mcp": true
     },
     "search.exclude": { "**/node_modules": true, "**/dist": true, "**/package-lock.json": true },

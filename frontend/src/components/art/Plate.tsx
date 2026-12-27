@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { Artwork } from '@udvexa/shared';
+import type { Artwork } from '@/shared';
 
 /**
  * Textbook figures used as course artwork. Each is drawn from the real geometry (true parabolas,

@@ -121,31 +121,12 @@ export const testimonials = [
 ];
 
 export const achievements = [
-  { studentName: 'Student name', exam: 'JEE', result: 'Result to be added', isDemo: true, note: 'Placeholder for a verified JEE result.' },
-  { studentName: 'Student name', exam: 'NEET', result: 'Result to be added', isDemo: true, note: 'Placeholder for a verified NEET result.' },
-  { studentName: 'Student name', exam: 'Class 10 boards', result: 'Result to be added', isDemo: true, note: 'Placeholder for a verified board result.' },
+  { studentName: 'Dhruv', exam: 'JEE', result: '99.42 Percentile', year: '2026', isDemo: false, image: '/images/result-dhruv.jpg', note: 'JEE Main 99.42 Percentile achiever.' },
+  { studentName: 'Ashima', exam: 'NEET', result: '99.68 Percentile', year: '2026', isDemo: false, image: '/images/result-ashima.jpg', note: 'NEET UG 99.68 Percentile achiever.' },
+  { studentName: 'Harsh', exam: 'Class 10 boards', result: '98.80%', year: '2026', isDemo: false, image: '/images/result-harsh.jpg', note: 'Class 10 Boards 98.80% achiever.' },
 ];
 
-export const blogs = [
-  {
-    title: 'Keep an error book, and read it before every test', slug: 'keep-an-error-book', author: 'Udvexa Team', tags: ['Study skills', 'JEE', 'NEET'],
-    isPublished: true, publishedAt: new Date('2026-12-08'),
-    excerpt: 'Most students solve more questions to improve. The faster route is to stop losing the same marks twice.',
-    body: 'After a test, most students check the score, feel good or bad about it, and move on. The paper goes into a drawer, along with the most useful information they will get all month.\n\nAn error book is a plain notebook where you record the questions you got wrong and why.\n\n## What to write\n\nFor each wrong answer, note three things:\n\n- **The question**, shortened to the part that mattered.\n- **The reason.** Be honest. Did you not know the concept, misread the question, make a calculation slip, or run out of time?\n- **The fix**, in one line. “Check the sign of work done by friction” is better than “be careful”.\n\n## What you will notice\n\nAfter three or four tests, patterns appear. Some students find that half their lost marks come from misreading. Others find that two chapters explain nearly everything. Either way, you now know what to practise.\n\n## When to read it\n\nRead it the evening before each test. It takes fifteen minutes, and it is the only revision material written entirely about you.',
-  },
-  {
-    title: 'How to read NCERT Biology for NEET', slug: 'how-to-read-ncert-biology', author: 'Udvexa Team', tags: ['NEET', 'Biology'],
-    isPublished: true, publishedAt: new Date('2026-12-03'),
-    excerpt: 'Reading the chapter five times is not the same as knowing it. Here is a method that checks what actually stayed.',
-    body: 'Every NEET aspirant is told to read NCERT. Fewer are told how. Passive re-reading feels productive because the page becomes familiar, but familiarity is not recall.\n\n## First reading: understand\n\nRead a section without underlining anything. Close the book and say aloud what it was about. If you cannot, read it again.\n\n## Second reading: mark\n\nNow underline, but only facts a question could be built on: names, numbers, exceptions, and comparisons. If the whole page is underlined, nothing is.\n\n## Third reading: test\n\nCover the page and write what you remember. Then compare. What you missed is what you need to revise.\n\n## Do not skip these\n\n- **Diagrams and their labels.** Redraw them from memory.\n- **Tables.** They are compact and easy to set questions from.\n- **Captions and examples.** Students skim them, and question setters know it.',
-  },
-  {
-    title: 'Class 10 to Class 11: why it feels so hard, and what helps', slug: 'class-10-to-class-11', author: 'Udvexa Team', tags: ['Foundation', 'JEE', 'NEET'],
-    isPublished: true, publishedAt: new Date('2026-11-27'),
-    excerpt: 'Good marks in Class 10 do not guarantee an easy Class 11. A few weeks of preparation makes a real difference.',
-    body: 'Many students who scored well in Class 10 struggle in the first months of Class 11. It is rarely about ability. The subjects change in kind: Physics becomes mathematical, Chemistry becomes abstract, and the pace roughly doubles.\n\n## Three things to prepare\n\n**Algebra and graphs.** Nearly every early Physics chapter assumes you can rearrange equations and read a graph without thinking.\n\n**Basic trigonometry.** Vectors need sine and cosine in the first few weeks.\n\n**The mole concept.** If this is shaky, most of Physical Chemistry will be too.\n\n## A word for parents\n\nA drop in marks in the first term is common and usually temporary. Ask what your child found confusing, not only what they scored.',
-  },
-];
+export const blogs: Record<string, unknown>[] = [];
 
 export const siteContent = {
   hero: {

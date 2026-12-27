@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { CircleCheck } from 'lucide-react';
-import { CURRENT_CLASSES, LEARNING_MODES, enquirySchema } from '@udvexa/shared';
+import { CURRENT_CLASSES, LEARNING_MODES, enquirySchema } from '@/shared';
 import { courseImage } from '@/config/images';
 import { useAuth } from '@/context/AuthContext';
 import { useCourses, useSite } from '@/hooks/queries';

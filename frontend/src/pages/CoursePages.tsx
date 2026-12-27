@@ -3,7 +3,7 @@ import {
   Check, ChevronRight, ClipboardCheck, GraduationCap, HelpCircle, LayoutDashboard, PlayCircle, Radio, SlidersHorizontal, Sparkles, X, type LucideIcon,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import type { Category } from '@udvexa/shared';
+import type { Category } from '@/shared';
 import { CourseCard } from '@/components/CourseCard';
 import { FinalCta } from '@/components/home/Sections';
 import { Plate } from '@/components/art/Plate';

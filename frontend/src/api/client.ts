@@ -1,7 +1,7 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import type { ApiFailure, ApiSuccess, PageMeta, User } from '@udvexa/shared';
+import type { ApiFailure, ApiSuccess, PageMeta, User } from '@/shared';
 
-export const API_URL = import.meta.env.VITE_API_URL || '/api/v1';
+export const API_URL = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
 
 /** The only place the website talks to the network. */
 export const http = axios.create({ baseURL: API_URL, withCredentials: true, timeout: 20_000 });

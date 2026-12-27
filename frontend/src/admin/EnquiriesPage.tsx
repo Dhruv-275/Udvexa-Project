@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Mail, MessageCircle, Phone } from 'lucide-react';
-import { ENQUIRY_STATUSES, type Enquiry } from '@udvexa/shared';
+import { ENQUIRY_STATUSES, type Enquiry } from '@/shared';
 import { getPage, messageOf, send } from '@/api/client';
 import { SelectField, TextAreaField } from '@/components/ui/Fields';
 import { Modal } from '@/components/ui/Modal';

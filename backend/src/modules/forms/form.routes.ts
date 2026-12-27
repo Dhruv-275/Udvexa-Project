@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
-import { FORM_KEY, formReadSchema, websiteFormSchema } from '@udvexa/shared';
+import { FORM_KEY, formReadSchema, websiteFormSchema } from '../../shared';
 import { optionalAuth } from '../../middleware/auth';
 import { enquiryLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';

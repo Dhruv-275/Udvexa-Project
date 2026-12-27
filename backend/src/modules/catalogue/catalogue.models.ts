@@ -1,5 +1,5 @@
 import { Schema, model, type Model } from 'mongoose';
-import { ARTWORKS, CLASS_KINDS, COURSE_BADGES, LEARNING_MODES, PRACTICE_KINDS } from '@udvexa/shared';
+import { ARTWORKS, CLASS_KINDS, COURSE_BADGES, COURSE_STATUSES, COURSE_VISIBILITIES, ENROLLMENT_TYPES, LEARNING_MODES, PRACTICE_KINDS } from '../../shared';
 import { baseOptions } from '../../utils/model';
 
 const categorySchema = new Schema({
@@ -18,6 +18,10 @@ const text = { type: String, default: '' };
 const flag = (value: boolean) => ({ type: Boolean, default: value });
 const amount = { type: Number, default: 0 };
 const part = (fields: Record<string, unknown>) => new Schema(fields as any, { _id: false });
+
+const curriculumTopic = part({ title: text, lessonIds: [String], notes: text });
+const curriculumChapter = part({ title: text, topics: [curriculumTopic] });
+const curriculumSubject = part({ subject: text, teacher: text, chapters: [curriculumChapter] });
 
 const courseSchema = new Schema({
   title: { type: String, required: true },
@@ -40,6 +44,7 @@ const courseSchema = new Schema({
     default: () => ({}),
   },
   syllabus: [part({ subject: text, focus: text, topics: [String] })],
+  curriculum: { type: [curriculumSubject], default: [] },
   classes: [part({ kind: { type: String, enum: CLASS_KINDS, default: 'live' }, title: text, text, isAvailable: flag(true) })],
   practice: [part({ kind: { type: String, enum: PRACTICE_KINDS, default: 'material' }, title: text, text })],
   support: [part({ title: text, text })],
@@ -55,9 +60,22 @@ const courseSchema = new Schema({
   brochure: { type: part({ name: text, size: amount, updatedAt: Date }), default: null },
   faqs: [part({ question: text, answer: text })],
   image: { type: String, default: '' },
+  bannerImage: { type: String, default: '' },
+  targetExam: { type: String, default: '' },
+  academicSession: { type: String, default: '' },
+  enrollmentStartsAt: { type: String, default: '' },
+  enrollmentEndsAt: { type: String, default: '' },
+  status: { type: String, enum: COURSE_STATUSES, default: 'published', index: true },
+  visibility: { type: String, enum: COURSE_VISIBILITIES, default: 'public', index: true },
+  enrollmentType: { type: String, enum: ENROLLMENT_TYPES, default: 'open' },
+  publishedAt: { type: Date, default: null },
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  updatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  teachers: { type: [{ type: Schema.Types.ObjectId, ref: 'User' }], default: [] },
   artwork: { type: String, enum: ARTWORKS, default: 'projectile' },
   order: { type: Number, default: 0 },
   isPopular: { type: Boolean, default: false },
+  isFree: { type: Boolean, default: false, index: true },
   isPublished: { type: Boolean, default: true },
 }, baseOptions);
 courseSchema.index({ isPublished: 1, category: 1, order: 1 });

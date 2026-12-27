@@ -14,9 +14,10 @@ const schema = z.object({
   // API_PORT wins because tools that start the website often set PORT for themselves.
   API_PORT: z.coerce.number().optional(),
   PORT: z.coerce.number().default(5000),
-  WEB_ORIGINS: z.string().default('http://localhost:5173').transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean)),
+  WEB_ORIGINS: z.string().default('http://localhost:5173').transform((v) => v.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean)),
   WEB_URL: z.url().default('http://localhost:5173'),
   TRUST_PROXY: z.coerce.number().default(0),
+  COOKIE_SAME_SITE: z.enum(['lax', 'none', 'strict']).optional(),
   MONGODB_URI: z.string().min(1, 'is required'),
   JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters. Run "npm run setup".'),
   JWT_ACCESS_TTL_MINUTES: z.coerce.number().default(15),
@@ -40,5 +41,9 @@ if (!parsed.success) {
   for (const issue of parsed.error.issues) console.error(`  ${issue.path.join('.')} ${issue.message}`);
   process.exit(1);
 }
-export const env = { ...parsed.data, PORT: parsed.data.API_PORT ?? parsed.data.PORT };
+export const env = {
+  ...parsed.data,
+  PORT: parsed.data.API_PORT ?? parsed.data.PORT,
+  TRUST_PROXY: parsed.data.TRUST_PROXY || (process.env.VERCEL ? 1 : 0),
+};
 export const isProduction = env.NODE_ENV === 'production';

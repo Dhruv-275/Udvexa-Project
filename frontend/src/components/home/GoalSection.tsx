@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { Category } from '@udvexa/shared';
+import type { Category } from '@/shared';
 import { byGoal, goalFor } from '@/config/goals';
 import { images } from '@/config/images';
 import { Reveal } from '../motion';
@@ -12,8 +12,15 @@ function GoalCard({ category, delay }: { category: Category; delay: number }) {
     <Reveal delay={delay} className="h-full">
       <Link to={`/courses/${category.slug}`} aria-label={`${goal.line.join(' ')}: see ${category.name} courses`} className="group relative block rounded-[30px] bg-white p-2 shadow-goal transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-2 hover:shadow-goal-lift active:translate-y-0">
         <div className="goal-grid relative aspect-[6/5] overflow-hidden rounded-[24px]" style={{ backgroundColor: goal.colour }}>
-          <div className="absolute inset-x-[17%] top-[9%] bottom-0 overflow-hidden rounded-t-full border-[6px] border-b-0 border-white bg-white">
-            <Photo image={images.goals[category.slug] ?? images.categories[category.slug]} sizes="(min-width: 768px) 30vw, 90vw" className="size-full grayscale transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
+          <div
+            className="absolute inset-x-[12%] top-[7%] bottom-0 overflow-hidden rounded-t-full border-[6px] border-b-0 border-white shadow-inner"
+            style={{ background: `radial-gradient(circle at 50% 60%, #ffffff 35%, ${goal.colour}26 100%)` }}
+          >
+            <Photo
+              image={images.goals[category.slug] ?? images.categories[category.slug]}
+              sizes="(min-width: 768px) 30vw, 90vw"
+              className="size-full !bg-transparent !object-contain px-1 pt-2 transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+            />
           </div>
         </div>
         <p className="py-4 text-center text-[1.375rem] text-muted">{goal.line[0]} <strong className="font-bold text-navy">{goal.line[1]}</strong></p>

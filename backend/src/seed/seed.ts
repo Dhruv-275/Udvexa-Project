@@ -1,9 +1,10 @@
 import { Schema, model } from 'mongoose';
-import { usatSchema, siteContentSchema } from '@udvexa/shared';
+import { usatSchema, siteContentSchema } from '../shared';
 import { env } from '../config/env';
 import { hashPassword } from '../modules/auth/auth.service';
 import { Course, CourseCategory } from '../modules/catalogue/catalogue.models';
-import { Achievement, Blog, FAQ, Faculty, Testimonial } from '../modules/content/content.models';
+import { Achievement, Blog, BlogCategory, FAQ, Faculty, Testimonial } from '../modules/content/content.models';
+import { bumpBlogCacheVersion } from '../modules/blogs/blog.service';
 import { SiteContent } from '../modules/site/site.model';
 import { usatContent } from './usat';
 import { Lesson } from '../modules/lessons/lesson.routes';
@@ -11,6 +12,8 @@ import { User } from '../modules/users/user.model';
 import { courseCards, extraPractice } from './courseCards';
 import { courseDetails, faculty } from './courseDetails';
 import { achievements, blogs, categories, courses, faqs, siteContent, testimonials } from './data';
+import { setupFreeClass11ForTesting } from './freeClass11';
+import { buildSeoBlogDocument, seoBlogs } from './seoBlogs';
 
 /** Safe to run repeatedly: each collection is filled only when it is empty, so admin edits are never overwritten. */
 export async function seedDatabase() {
@@ -23,7 +26,7 @@ export async function seedDatabase() {
   if (!(await FAQ.exists({}))) await FAQ.insertMany(faqs.map((f, order) => ({ ...f, order })));
   if (!(await Testimonial.exists({}))) await Testimonial.insertMany(testimonials.map((t, order) => ({ ...t, order })));
   if (!(await Achievement.exists({}))) await Achievement.insertMany(achievements.map((a, order) => ({ ...a, order })));
-  if (!(await Blog.exists({}))) await Blog.insertMany(blogs);
+  if (!(await Blog.exists({})) && blogs.length) await Blog.insertMany(blogs);
   if (!(await SiteContent.exists({ key: 'site' }))) await SiteContent.create({ key: 'site', content: siteContentSchema.parse(siteContent) });
 
   if (!(await User.exists({ role: 'admin' }))) {
@@ -89,4 +92,54 @@ export async function upgradeDatabase() {
     }
     if (docs.length) await Lesson.insertMany(docs);
   });
+  await once('blog-cms-v1', async () => {
+    const legacy = await Blog.find({ status: { $exists: false } });
+    for (const b of legacy) {
+      await Blog.updateOne({ _id: b._id }, {
+        $set: {
+          status: b.isPublished ? 'published' : 'draft',
+          contentFormat: 'markdown',
+          deletedAt: null,
+          version: 1,
+          metaTitle: b.metaTitle || b.title,
+          metaDescription: b.metaDescription || b.excerpt,
+        },
+      });
+    }
+  });
+  await once('seo-regional-blogs-v1', async () => {
+    const categoryIdBySlug = new Map<string, unknown>();
+    let order = 1;
+    for (const post of seoBlogs) {
+      if (!categoryIdBySlug.has(post.categorySlug)) {
+        const existingCat = await BlogCategory.findOne({ $or: [{ slug: post.categorySlug }, { name: post.categoryName }] }).select('_id');
+        if (existingCat) {
+          categoryIdBySlug.set(post.categorySlug, existingCat._id);
+        } else {
+          const created = await BlogCategory.create({
+            name: post.categoryName,
+            slug: post.categorySlug,
+            description: `${post.categoryName} guides for Class 9–12 students across Chandigarh, Haryana, Kaithal, Punjab, and Himachal Pradesh.`,
+            order: order++,
+          });
+          categoryIdBySlug.set(post.categorySlug, created._id);
+        }
+      }
+      const alreadyExists = await Blog.exists({ slug: post.slug });
+      if (!alreadyExists) {
+        await Blog.create(buildSeoBlogDocument(post, categoryIdBySlug.get(post.categorySlug)));
+      }
+    }
+    bumpBlogCacheVersion();
+  });
+  await once('prune-legacy-blogs-v1', async () => {
+    const keepSlugs = seoBlogs.map((b) => b.slug);
+    await Blog.deleteMany({ slug: { $nin: keepSlugs } });
+    bumpBlogCacheVersion();
+  });
+  if (env.NODE_ENV !== 'test') {
+    await once('class11-free-testing-v1', async () => {
+      await setupFreeClass11ForTesting();
+    });
+  }
 }

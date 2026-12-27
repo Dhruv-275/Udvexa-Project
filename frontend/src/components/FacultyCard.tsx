@@ -1,4 +1,4 @@
-import type { Faculty } from '@udvexa/shared';
+import type { Faculty } from '@/shared';
 import { facultyImage } from '@/config/images';
 import { DemoTag } from './ui/DemoTag';
 import { Photo } from './ui/Photo';

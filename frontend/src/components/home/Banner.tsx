@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronRight, GraduationCap } from 'lucide-react';
 import { images } from '@/config/images';
 import { useEnquiry } from '@/context/EnquiryContext';
-import type { Achievement } from '@udvexa/shared';
+import type { Achievement } from '@/shared';
 import { Float } from '../motion';
 import { DemoTag } from '../ui/DemoTag';
 import { Photo } from '../ui/Photo';
